@@ -124,8 +124,8 @@
         <h3 class="card-title">Surat Masuk Terbaru</h3>
         <a href="{{ route('admin.letters.incoming.index') }}" class="btn btn-secondary btn-sm">Lihat Semua</a>
     </div>
-    <div class="table-wrap">
-        <table>
+    <div class="desktop-table-view table-wrap">
+        <table class="table">
             <thead>
                 <tr>
                     <th>No. Agenda</th>
@@ -179,6 +179,58 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    {{-- Mobile Card Layout --}}
+    <div class="mobile-card-list">
+        @forelse($recentLetters as $letter)
+            @php
+            $sc = match($letter->status) {
+                'baru' => 'badge-blue',
+                'diproses','didisposisikan' => 'badge-yellow',
+                'selesai' => 'badge-green',
+                'diarsipkan' => 'badge-gray',
+                default => 'badge-gray'
+            };
+            @endphp
+            <div class="mobile-data-card">
+                <div class="mobile-card-header">
+                    <div>
+                        <div class="mobile-card-title">{{ $letter->subject }}</div>
+                        <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">{{ $letter->letter_number }}</div>
+                    </div>
+                    <div>
+                        <span class="badge {{ $sc }}">{{ ucfirst($letter->status) }}</span>
+                    </div>
+                </div>
+                <div class="mobile-card-body">
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Asal / Instansi</span>
+                        <span class="mobile-card-value">{{ $letter->sender ?? '—' }}</span>
+                    </div>
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Tgl Diterima</span>
+                        <span class="mobile-card-value">{{ $letter->received_date ? \Carbon\Carbon::parse($letter->received_date)->format('d/m/Y') : '—' }}</span>
+                    </div>
+                    @if($letter->priority)
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Sifat Surat</span>
+                        <span class="mobile-card-value">
+                            @php $pc = match($letter->priority) { 'Penting'=>'badge-red','Segera'=>'badge-yellow','Rahasia'=>'badge-red', default=>'badge-gray' }; @endphp
+                            <span class="badge {{ $pc }}">{{ $letter->priority }}</span>
+                        </span>
+                    </div>
+                    @endif
+                </div>
+                <div class="mobile-card-actions">
+                    <a href="{{ route('admin.letters.incoming.show', $letter) }}" class="btn btn-secondary btn-sm" style="flex:1;justify-content:center;">Detail</a>
+                </div>
+            </div>
+        @empty
+            <div class="mobile-card-empty">
+                Belum ada surat masuk.
+            </div>
+        @endforelse
     </div>
 </div>
 @endsection

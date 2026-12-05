@@ -47,6 +47,10 @@ class PermissionSeeder extends Seeder
         'view_gallery',
         'manage_gallery',
 
+        // Proyek Showcase
+        'view_projects',
+        'manage_projects',
+
         // Pendaftaran
         'view_registration',
         'manage_registration',

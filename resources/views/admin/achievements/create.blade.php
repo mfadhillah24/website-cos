@@ -48,7 +48,7 @@
                 <div class="form-group mb-4">
                     <label class="form-label" for="photo">Foto (Opsional)</label>
                     <input id="photo" type="file" name="photo" class="form-control {{ $errors->has('photo') ? 'is-invalid' : '' }}" accept="image/*">
-                    <small class="text-muted">Maksimal 2MB. Format JPG, JPEG, PNG, WEBP.</small>
+                    <small class="text-muted">Maksimal 10MB. Format JPG, JPEG, PNG, WEBP.</small>
                     @error('photo')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
 

@@ -8,7 +8,7 @@
 
 {{-- ── Header Card ── --}}
 <div style="background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-700) 100%);
-    border-radius: 16px; padding: 28px 32px; margin-bottom: 24px; color: white;
+    border-radius: 16px; padding: clamp(20px, 4vw, 32px); margin-bottom: 24px; color: white;
     position: relative; overflow: hidden;">
     <div style="position:absolute;top:-30px;right:-30px;width:200px;height:200px;
         background:rgba(255,255,255,0.04);border-radius:50%;"></div>
@@ -59,7 +59,7 @@
 <div class="card">
 
     {{-- Search Bar --}}
-    <div class="card-header" style="flex-wrap:wrap;gap:12px;">
+    <div class="card-header" style="flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;">
         <div>
             <h3 class="card-title">
                 Daftar Anggota
@@ -68,8 +68,8 @@
                 @endif
             </h3>
         </div>
-        <form method="GET" style="display:flex;align-items:center;gap:8px;">
-            <div style="position:relative;">
+        <form method="GET" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="position:relative;flex:1 1 180px;min-width:140px;max-width:260px;">
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);
                     stroke-width:2;color:var(--gray-400);pointer-events:none;">
@@ -78,7 +78,7 @@
                 <input type="text" name="search" value="{{ $search ?? '' }}"
                     placeholder="Cari nama / email / NTA..."
                     class="form-control"
-                    style="padding-left:32px;width:240px;"
+                    style="padding-left:32px;width:100%;"
                     id="kabid-member-search">
             </div>
             <button type="submit" class="btn btn-secondary">Cari</button>
@@ -89,7 +89,7 @@
     </div>
 
     {{-- Tabel Anggota --}}
-    <div class="table-wrap">
+    <div class="desktop-table-view table-wrap">
         <table>
             <thead>
                 <tr>
@@ -210,6 +210,72 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    {{-- Mobile Card List --}}
+    <div class="mobile-card-list">
+        @forelse ($members as $member)
+            <div class="mobile-data-card">
+                <div class="mobile-card-header">
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                        <div style="width:36px;height:36px;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid var(--gray-200);">
+                            @if($member->photo)
+                                <img src="{{ asset('images/' . $member->photo) }}" alt="{{ $member->name }}" style="width:100%;height:100%;object-fit:cover;">
+                            @else
+                                <div style="width:100%;height:100%;background:linear-gradient(135deg,var(--navy-800),var(--blue-600));display:flex;align-items:center;justify-content:center;color:white;font-size:13px;font-weight:700;">
+                                    {{ strtoupper(substr($member->name, 0, 1)) }}
+                                </div>
+                            @endif
+                        </div>
+                        <div style="min-width:0;">
+                            <div class="mobile-card-title">{{ $member->name }}</div>
+                            <div style="font-size:12px;color:var(--gray-500);margin-top:2px;">
+                                {{ $member->primaryDivision?->division?->name ?? 'Tanpa Bidang COS' }}
+                                @if($member->generation) · Gen-{{ $member->generation }} @endif
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="badge badge-gray">{{ $member->status?->name ?? '—' }}</span>
+                    </div>
+                </div>
+                <div class="mobile-card-body">
+                    @if($member->nta)
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">NTA</span>
+                        <span class="mobile-card-value">
+                            <span style="font-family:monospace;font-size:11px;font-weight:600;color:var(--navy-800);background:var(--gray-50);border:1px solid var(--gray-200);padding:2px 6px;border-radius:4px;">{{ $member->nta }}</span>
+                        </span>
+                    </div>
+                    @endif
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Kontak</span>
+                        <span class="mobile-card-value" style="font-size:12px;">{{ $member->phone ?? $member->email ?? '—' }}</span>
+                    </div>
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Status Akun</span>
+                        <span class="mobile-card-value">
+                            @if($member->user)
+                                <span class="badge badge-{{ $member->user->is_active ? 'green' : 'gray' }}" style="font-size:11px;">
+                                    {{ $member->user->is_active ? 'Aktif' : 'Nonaktif' }}
+                                </span>
+                            @else
+                                <span class="text-xs text-muted">Tidak Terkait</span>
+                            @endif
+                        </span>
+                    </div>
+                </div>
+                <div class="mobile-card-actions">
+                    <a href="{{ route('admin.kabid.members.show', $member) }}" class="btn btn-secondary btn-sm" id="kabid-member-detail-mobile-{{ $member->id }}">
+                        Lihat Detail Anggota
+                    </a>
+                </div>
+            </div>
+        @empty
+            <div class="mobile-card-empty">
+                Belum ada anggota pada bidang ini.
+            </div>
+        @endforelse
     </div>
 
     {{-- Pagination --}}

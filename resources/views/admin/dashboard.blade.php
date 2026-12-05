@@ -47,19 +47,19 @@
 </div>
 
 {{-- Layout 2 kolom: welcome + jadwal --}}
-<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:20px;align-items:start;">
+<div class="dashboard-main-grid">
 
     {{-- Kartu Welcome --}}
     <div class="card">
-        <div class="card-body" style="padding: 40px; text-align: center;">
-            <h2 style="font-size: 20px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">
-                Selamat Datang di Sistem Manajemen UKM-IT COS
+        <div class="card-body" style="padding: 32px 20px; text-align: center;">
+            <h2 class="cos-heading text-xl md:text-2xl font-bold mb-2 text-[#102A56]" style="font-family: 'DM Serif Display', 'Playfair Display', Georgia, serif; line-height: 1.2;">
+                Selamat Datang di <span class="text-[#2563EB]">Sistem Manajemen UKM-IT COS</span>
             </h2>
             <p class="text-muted" style="max-width: 600px; margin: 0 auto; line-height: 1.6;">
                 Anda login sebagai <span class="font-semibold text-primary" style="color: var(--blue-600);">{{ auth()->user()->getRoleNames()->first() ?? 'Pengguna' }}</span>.
                 Gunakan menu di sidebar untuk mengelola data keanggotaan, kepengurusan, dan konten portal organisasi.
             </p>
-            <div class="flex justify-center gap-4" style="margin-top: 32px;">
+            <div style="display:flex;justify-content:center;gap:12px;margin-top:28px;flex-wrap:wrap;">
                 @can('view_members')
                 <a href="{{ route('admin.members.index') }}" class="btn btn-primary">Lihat Data Anggota</a>
                 @endcan
@@ -70,7 +70,7 @@
 
     {{-- Widget Jadwal Organisasi --}}
     <div class="card">
-        <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
             <h3 class="card-title" style="display:flex;align-items:center;gap:8px;">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>

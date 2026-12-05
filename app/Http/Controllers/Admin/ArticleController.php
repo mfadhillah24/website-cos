@@ -205,7 +205,7 @@ class ArticleController extends Controller
     {
         $this->authorize('manage_news');
         $request->validate([
-            'file' => 'required|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'file' => 'required|image|mimes:jpeg,png,jpg,webp|max:20480',
         ]);
 
         if ($request->hasFile('file')) {

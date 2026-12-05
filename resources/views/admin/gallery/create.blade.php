@@ -20,7 +20,7 @@
                     <input id="photos" type="file" name="photos[]" accept="image/*" multiple
                         class="form-control {{ $errors->has('photos.*') ? 'is-invalid' : '' }}" required>
                     @error('photos.*')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    <div class="text-xs text-muted" style="margin-top:4px;">Maksimal 3MB per foto.</div>
+                    <div class="text-xs text-muted" style="margin-top:4px;">Maksimal 20MB per foto.</div>
                 </div>
 
                 <div class="form-group">

@@ -9,9 +9,9 @@
 
     @section('content')
     <div class="card">
-        <div class="card-header flex justify-between items-center">
+        <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
             <h2 class="card-title">Semua Notifikasi</h2>
-            <div class="flex items-center gap-3">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <a href="{{ route('admin.notifications.index') }}" class="btn btn-sm {{ !request('filter') ? 'btn-primary' : 'btn-secondary' }}">Semua</a>
                 <a href="{{ route('admin.notifications.index', ['filter' => 'unread']) }}" class="btn btn-sm {{ request('filter') === 'unread' ? 'btn-primary' : 'btn-secondary' }}">Belum Dibaca</a>
                 

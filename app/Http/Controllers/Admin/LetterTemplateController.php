@@ -40,11 +40,11 @@ class LetterTemplateController extends Controller
         $validated = $request->validate([
             'name'         => 'required|string|max:255',
             'description'  => 'nullable|string',
-            'template_file'=> 'required|file|mimes:pdf,doc,docx|max:10240',
+            'template_file'=> 'required|file|mimes:pdf,doc,docx|max:51200',
         ], [
             'template_file.required' => 'File template wajib diunggah.',
             'template_file.mimes'    => 'Format file tidak didukung. Gunakan Word (.doc/.docx) atau PDF (.pdf).',
-            'template_file.max'      => 'Ukuran file terlalu besar. Maksimal 10 MB.',
+            'template_file.max'      => 'Ukuran file terlalu besar. Maksimal 50 MB.',
         ]);
 
         $data = [
@@ -93,10 +93,10 @@ class LetterTemplateController extends Controller
         $validated = $request->validate([
             'name'          => 'required|string|max:255',
             'description'   => 'nullable|string',
-            'template_file' => 'nullable|file|mimes:pdf,doc,docx|max:10240',
+            'template_file' => 'nullable|file|mimes:pdf,doc,docx|max:51200',
         ], [
             'template_file.mimes' => 'Format file tidak didukung. Gunakan Word (.doc/.docx) atau PDF (.pdf).',
-            'template_file.max'   => 'Ukuran file terlalu besar. Maksimal 10 MB.',
+            'template_file.max'   => 'Ukuran file terlalu besar. Maksimal 50 MB.',
         ]);
 
         $data = [

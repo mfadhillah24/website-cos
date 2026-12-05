@@ -46,6 +46,7 @@
         <span style="font-size:13px;color:var(--text-secondary);">{{ $rabs->total() }} RAB</span>
     </div>
     <div class="card-body" style="padding:0;">
+        <div class="desktop-table-view table-wrap">
         <table class="table">
             <thead>
                 <tr>
@@ -103,6 +104,66 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
+
+        {{-- Mobile Card Layout --}}
+        <div class="mobile-card-list">
+            @forelse($rabs as $rab)
+                <div class="mobile-data-card">
+                    <div class="mobile-card-header">
+                        <div>
+                            <div class="mobile-card-title">{{ $rab->activity_name }}</div>
+                            <div style="font-size:11px;font-family:monospace;color:var(--text-secondary);margin-top:2px;">{{ $rab->code }}</div>
+                        </div>
+                        <div>
+                            @if($rab->status === 'final')
+                                <span class="badge badge-green">Final</span>
+                            @else
+                                <span class="badge badge-yellow">Draft</span>
+                            @endif
+                        </div>
+                    </div>
+                    <div class="mobile-card-body">
+                        <div class="mobile-card-row">
+                            <span class="mobile-card-label">Periode</span>
+                            <span class="mobile-card-value">{{ $rab->period->name ?? '-' }}</span>
+                        </div>
+                        <div class="mobile-card-row">
+                            <span class="mobile-card-label">Penanggung Jawab</span>
+                            <span class="mobile-card-value">
+                                <span style="font-weight:600;">{{ $rab->pic_name }}</span>
+                                @if($rab->pic_position)
+                                    <span style="font-size:11px;color:var(--text-secondary);">({{ $rab->pic_position }})</span>
+                                @endif
+                            </span>
+                        </div>
+                        <div class="mobile-card-row">
+                            <span class="mobile-card-label">Total Anggaran</span>
+                            <span class="mobile-card-value" style="font-weight:700;color:var(--primary-color);">Rp {{ number_format($rab->total, 0, ',', '.') }}</span>
+                        </div>
+                    </div>
+                    <div class="mobile-card-actions">
+                        <a href="{{ route('admin.rabs.show', $rab) }}" class="btn btn-sm btn-secondary" style="flex:1;justify-content:center;">Lihat</a>
+                        @can('manage_rab')
+                        <a href="{{ route('admin.rabs.edit', $rab) }}" class="btn btn-sm btn-secondary" style="flex:1;justify-content:center;">Edit</a>
+                        <form method="POST" action="{{ route('admin.rabs.destroy', $rab) }}" onsubmit="return confirm('Hapus RAB ini?')" style="display:inline-flex;">
+                            @csrf @method('DELETE')
+                            <button class="btn btn-sm btn-danger">Hapus</button>
+                        </form>
+                        @endcan
+                    </div>
+                </div>
+            @empty
+                <div class="mobile-card-empty">
+                    Belum ada RAB.
+                    @can('manage_rab')
+                    <div style="margin-top:8px;">
+                        <a href="{{ route('admin.rabs.create') }}" style="color:#2563EB;">Buat RAB pertama</a>
+                    </div>
+                    @endcan
+                </div>
+            @endforelse
+        </div>
     </div>
     @if($rabs->hasPages())
     <div class="card-footer">{{ $rabs->links() }}</div>

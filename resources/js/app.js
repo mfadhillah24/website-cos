@@ -1008,128 +1008,147 @@ document.addEventListener('DOMContentLoaded', () => {
     // PAGE TRANSITION SYSTEM
     // ==========================================
 
-    const transitionWrap =
-        document.querySelector(
-            '.page-transition-wrap'
-        );
-
-
-    if (transitionWrap) {
-
-        setTimeout(() => {
-
-            transitionWrap.classList.add(
-                'page-loaded'
-            );
-
-        }, 50);
-
-
-        document
-            .querySelectorAll('a')
-            .forEach(link => {
-
-                link.addEventListener(
-                    'click',
-                    function (e) {
-
-                        const target =
-                            this.getAttribute(
-                                'target'
-                            );
-
-
-                        const href =
-                            this.getAttribute(
-                                'href'
-                            );
-
-
-                        if (
-                            !href ||
-                            target === '_blank' ||
-                            e.ctrlKey ||
-                            e.metaKey ||
-                            href.startsWith('#') ||
-                            href.startsWith('mailto:') ||
-                            href.startsWith('tel:') ||
-                            isImageLink(href)
-                        ) {
-                            return;
-                        }
-
-
-                        try {
-
-                            const url =
-                                new URL(
-                                    href,
-                                    window.location.origin
-                                );
-
-
-                            if (
-                                url.origin !==
-                                window.location.origin
-                            ) {
-                                return;
-                            }
-
-                        } catch (err) {
-
-                            return;
-
-                        }
-
-
-                        e.preventDefault();
-
-
-                        const destination =
-                            this.href;
-
-
-                        transitionWrap.classList.remove(
-                            'page-loaded'
-                        );
-
-
-                        transitionWrap.classList.add(
-                            'page-leaving'
-                        );
-
-
-                        setTimeout(() => {
-
-                            window.location.href =
-                                destination;
-
-                        }, 300);
-
-                    }
-                );
-
-            });
-
-    }
+    initPageTransition();
 
 });
 
 
 // ==========================================
-// IMAGE LINK CHECK FOR PAGE TRANSITION
+// PAGE TRANSITION SYSTEM IMPLEMENTATION
+// ==========================================
+
+function initPageTransition() {
+    const transitionWrap = document.querySelector('.page-transition-wrap');
+    if (!transitionWrap) return;
+
+    let leavingTimer = null;
+    let fallbackTimer = null;
+
+    const showPage = () => {
+        if (leavingTimer) {
+            clearTimeout(leavingTimer);
+            leavingTimer = null;
+        }
+        if (fallbackTimer) {
+            clearTimeout(fallbackTimer);
+            fallbackTimer = null;
+        }
+        transitionWrap.classList.remove('page-leaving');
+        transitionWrap.classList.add('page-loaded');
+    };
+
+    // 1. Tampilkan halaman saat pemuatan awal
+    setTimeout(showPage, 20);
+
+    // 2. Pulihkan halaman saat dipulihkan dari BFCache (tombol Back / Forward browser)
+    window.addEventListener('pageshow', (event) => {
+        showPage();
+    });
+
+    // 3. Bersihkan status page-leaving saat halaman ditinggalkan agar cache BFCache bersih
+    window.addEventListener('pagehide', () => {
+        transitionWrap.classList.remove('page-leaving');
+    });
+
+    // 4. Delegasi event klik untuk navigasi internal yang aman
+    document.addEventListener('click', (e) => {
+        // Abaikan jika bukan klik kiri murni atau menggunakan tombol modifier
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+            return;
+        }
+
+        // Abaikan jika event sudah dibatalkan oleh komponen lain (misal modal, dropdown, lightbox)
+        if (e.defaultPrevented) {
+            return;
+        }
+
+        const link = e.target.closest('a');
+        if (!link) return;
+
+        const href = link.getAttribute('href');
+        const target = link.getAttribute('target');
+
+        // Filter tautan yang TIDAK boleh menjalankan transisi halaman
+        if (
+            !href ||
+            target === '_blank' ||
+            link.hasAttribute('download') ||
+            link.hasAttribute('data-no-transition') ||
+            link.getAttribute('role') === 'button' ||
+            href === '#' ||
+            href.startsWith('#') ||
+            href.startsWith('javascript:') ||
+            href.startsWith('mailto:') ||
+            href.startsWith('tel:') ||
+            isImageLink(href) ||
+            isDownloadableFile(href)
+        ) {
+            return;
+        }
+
+        let destinationUrl;
+        try {
+            destinationUrl = new URL(link.href, window.location.origin);
+        } catch {
+            return;
+        }
+
+        // Hanya transisi jika origin sama (navigasi internal)
+        if (destinationUrl.origin !== window.location.origin) {
+            return;
+        }
+
+        // Jika mengarah ke URL yang sama persis
+        if (destinationUrl.href === window.location.href) {
+            return;
+        }
+
+        // Jika hanya berpindah hash/anchor pada halaman yang sama
+        if (
+            destinationUrl.pathname === window.location.pathname &&
+            destinationUrl.search === window.location.search &&
+            destinationUrl.hash
+        ) {
+            return;
+        }
+
+        // Jika browser/pengguna menyukai gerakan yang dikurangi (prefers-reduced-motion)
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReducedMotion) {
+            return;
+        }
+
+        e.preventDefault();
+
+        const destination = link.href;
+
+        transitionWrap.classList.remove('page-loaded');
+        transitionWrap.classList.add('page-leaving');
+
+        leavingTimer = setTimeout(() => {
+            window.location.href = destination;
+        }, 250);
+
+        // Fallback safety net: jika navigasi terhambat/batal, pulihkan halaman setelah 2.5 detik
+        fallbackTimer = setTimeout(() => {
+            if (transitionWrap.classList.contains('page-leaving')) {
+                showPage();
+            }
+        }, 2500);
+    });
+}
+
+
+// ==========================================
+// FILE & MEDIA CHECKS FOR PAGE TRANSITION
 // ==========================================
 
 function isImageLink(href) {
-
     if (!href) {
         return false;
     }
 
-
-    const cleanUrl =
-        href.split('?')[0].toLowerCase();
-
+    const cleanUrl = href.split('?')[0].toLowerCase();
 
     return (
         cleanUrl.includes('/gallery/') ||
@@ -1138,7 +1157,22 @@ function isImageLink(href) {
         cleanUrl.endsWith('.png') ||
         cleanUrl.endsWith('.webp') ||
         cleanUrl.endsWith('.gif') ||
+        cleanUrl.endsWith('.svg') ||
         cleanUrl.endsWith('.avif')
     );
+}
 
+function isDownloadableFile(href) {
+    if (!href) {
+        return false;
+    }
+
+    const cleanUrl = href.split('?')[0].toLowerCase();
+    const downloadExtensions = [
+        '.pdf', '.zip', '.rar', '.7z', '.tar', '.gz',
+        '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx',
+        '.csv', '.mp4', '.mp3', '.apk'
+    ];
+
+    return downloadExtensions.some(ext => cleanUrl.endsWith(ext)) || cleanUrl.includes('/download');
 }

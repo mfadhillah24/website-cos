@@ -66,8 +66,8 @@
         </form>
 
         {{-- Tabel Arsip --}}
-        <div class="table-wrap">
-            <table>
+        <div class="desktop-table-view table-wrap">
+            <table class="table">
                 <thead>
                     <tr>
                         <th>No. Agenda</th>
@@ -134,6 +134,65 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        {{-- Mobile Card Layout --}}
+        <div class="mobile-card-list">
+            @forelse($letters as $letter)
+                <div class="mobile-data-card">
+                    <div class="mobile-card-header">
+                        <div>
+                            <div class="mobile-card-title">{{ $letter->subject }}</div>
+                            <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">{{ $letter->letter_number }}</div>
+                        </div>
+                        <div>
+                            <span style="background:#f3e8ff;color:#7c3aed;border:1px solid #c4b5fd;font-size:11px;padding:3px 8px;border-radius:20px;font-weight:600;display:inline-block;">
+                                📁 Diarsipkan
+                            </span>
+                        </div>
+                    </div>
+                    <div class="mobile-card-body">
+                        <div class="mobile-card-row">
+                            <span class="mobile-card-label">Pengirim</span>
+                            <span class="mobile-card-value" style="font-weight:600;">{{ $letter->sender }}</span>
+                        </div>
+                        <div class="mobile-card-row">
+                            <span class="mobile-card-label">No. Agenda</span>
+                            <span class="mobile-card-value">{{ $letter->agenda_number ?? '-' }}</span>
+                        </div>
+                        <div class="mobile-card-row">
+                            <span class="mobile-card-label">Jenis Surat</span>
+                            <span class="mobile-card-value">{{ $letter->letter_type ?? '-' }}</span>
+                        </div>
+                        <div class="mobile-card-row">
+                            <span class="mobile-card-label">Tgl Diterima</span>
+                            <span class="mobile-card-value">{{ $letter->received_date->format('d/m/Y') }}</span>
+                        </div>
+                    </div>
+                    <div class="mobile-card-actions">
+                        <a href="{{ route('admin.letters.incoming.show', $letter) }}" class="btn btn-secondary btn-sm" style="flex:1;justify-content:center;">Detail</a>
+                        @if($letter->file_path)
+                            <a href="{{ route('file.serve', $letter->file_path) }}" target="_blank" class="btn btn-sm" style="background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;flex:1;justify-content:center;">
+                                📎 Lampiran
+                            </a>
+                        @endif
+                        <form action="{{ route('admin.letters.incoming.unarchive', $letter) }}" method="POST" class="form-unarchive-archive" style="display:inline-flex;">
+                            @csrf @method('PATCH')
+                            <button type="submit" class="btn btn-sm" style="background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;" title="Kembalikan dari arsip">
+                                ↩ Kembalikan
+                            </button>
+                        </form>
+                        <form action="{{ route('admin.letters.incoming.destroy', $letter) }}" method="POST" class="form-delete-archive" style="display:inline-flex;">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="btn btn-danger btn-sm" title="Hapus surat ini">Hapus</button>
+                        </form>
+                    </div>
+                </div>
+            @empty
+                <div class="mobile-card-empty">
+                    Tidak ada surat yang diarsipkan.
+                </div>
+            @endforelse
         </div>
         <div style="margin-top:20px;">{{ $letters->links() }}</div>
     </div>

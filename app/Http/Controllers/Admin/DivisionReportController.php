@@ -124,7 +124,7 @@ class DivisionReportController extends Controller
 
         $request->validate([
             'photos'     => ['required', 'array'],
-            'photos.*'   => ['image', 'max:3072'],
+            'photos.*'   => ['image', 'max:20480'],
             'captions'   => ['nullable', 'array'],
             'captions.*' => ['nullable', 'string', 'max:255'],
         ]);

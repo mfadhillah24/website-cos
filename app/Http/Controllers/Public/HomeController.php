@@ -7,9 +7,9 @@ use App\Models\Activity;
 use App\Models\Article;
 use App\Models\Division;
 use App\Models\Management;
-use App\Models\Member;
 use App\Models\Period;
 use App\Models\Position;
+use App\Models\Project;
 use App\Models\Setting;
 use Illuminate\Support\Carbon;
 
@@ -19,14 +19,6 @@ class HomeController extends Controller
     {
         // Active period
         $activePeriod = Period::where('is_active', true)->first();
-
-        // Statistics
-        $stats = [
-            'members'    => Member::count(),
-            'divisions'  => Division::where('is_active', true)->count(),
-            'activities' => Activity::count(),
-            'articles'   => Article::where('status', 'published')->count(),
-        ];
 
         // Latest articles (published)
         $latestArticles = Article::with(['category', 'author'])
@@ -55,15 +47,28 @@ class HomeController extends Controller
         }
         $heroSlideshowPhotos = $heroSlideshowPhotos->values()->all();
 
-        // Upcoming activity for countdown
+        // Upcoming / ongoing activity for countdown
         // Logic:
-        //   - status = 'published'  (only visible/public entries)
-        //   - start_date >= today   (hasn't started yet OR starts today)
-        //   - order by start_date ASC → pick the nearest one
-        $now             = Carbon::now();
-        $today           = $now->toDateString();
+        //   - status = 'published'   (only visible/public entries)
+        //   - Tampilkan kegiatan yang:
+        //       (a) sedang berlangsung: start_date <= today AND (end_date >= today OR end_date IS NULL)
+        //       (b) akan datang      : start_date > today
+        //   - order by start_date ASC → ongoing lebih dulu, lalu terdekat
+        $now   = Carbon::now();
+        $today = $now->toDateString();
         $upcomingActivity = Activity::where('status', 'published')
-            ->where('start_date', '>=', $today)
+            ->where(function ($q) use ($today) {
+                // (a) sedang berlangsung: sudah mulai, belum berakhir
+                $q->where(function ($sub) use ($today) {
+                    $sub->where('start_date', '<=', $today)
+                        ->where(function ($s2) use ($today) {
+                            $s2->whereNull('end_date')
+                               ->orWhere('end_date', '>=', $today);
+                        });
+                })
+                // (b) akan datang: belum mulai
+                ->orWhere('start_date', '>', $today);
+            })
             ->orderBy('start_date', 'asc')
             ->first();
 
@@ -100,10 +105,18 @@ class HomeController extends Controller
             }
         }
 
+        // Featured projects for Proyek Kami section
+        $featuredProjects = Project::published()
+            ->featured()
+            ->orderBy('sort_order')
+            ->take(3)
+            ->get();
+
         return view('public.home', compact(
-            'stats', 'latestArticles', 'latestActivities',
+            'latestArticles', 'latestActivities',
             'divisions', 'coreManagement', 'activePeriod', 'galleryPhotos',
-            'ketuaUmum', 'upcomingActivity', 'now', 'heroSlideshowPhotos'
+            'ketuaUmum', 'upcomingActivity', 'now', 'heroSlideshowPhotos',
+            'featuredProjects'
         ));
     }
 }

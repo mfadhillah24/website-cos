@@ -6,12 +6,20 @@ Route::get('/clear-cache-now', function () {
     \Artisan::call('cache:clear');
     \Artisan::call('view:clear');
     \Artisan::call('route:clear');
+
+    // Reset PHP OPCache agar perubahan file PHP/Blade langsung terbaca
+    $opcacheReset = false;
+    if (function_exists('opcache_reset')) {
+        $opcacheReset = opcache_reset();
+    }
+
     return '<h2 style="font-family:sans-serif;color:green;">✅ Cache berhasil di-clear!</h2>
             <ul style="font-family:sans-serif;">
                 <li>config:clear ✓</li>
                 <li>cache:clear ✓</li>
                 <li>view:clear ✓</li>
                 <li>route:clear ✓</li>
+                <li>OPCache reset: ' . ($opcacheReset ? '✓ Berhasil' : '⚠️ Tidak aktif / tidak didukung hosting') . '</li>
             </ul>
             <p style="font-family:sans-serif;color:red;"><strong>Jangan lupa hapus route ini setelah selesai!</strong></p>';
 });
@@ -88,6 +96,8 @@ Route::get('/kegiatan/{activity:slug}', [PublicActivityController::class, 'show'
 Route::get('/berita', [PublicArticleController::class, 'index'])->name('public.berita');
 Route::get('/berita/{article:slug}', [PublicArticleController::class, 'show'])->name('public.berita.show');
 Route::get('/galeri', [PublicGalleryController::class, 'index'])->name('public.galeri');
+Route::get('/proyek', [\App\Http\Controllers\Public\ProjectController::class, 'index'])->name('public.proyek');
+Route::get('/proyek/{project:slug}', [\App\Http\Controllers\Public\ProjectController::class, 'show'])->name('public.proyek.show');
 Route::get('/sitemap.xml', [\App\Http\Controllers\Public\SitemapController::class, 'index'])->name('sitemap');
 Route::get('/kontak', [PublicContactController::class, 'showForm'])->name('public.kontak');
 Route::post('/kontak', [PublicContactController::class, 'submitForm'])->name('public.kontak.store');
@@ -188,6 +198,15 @@ Route::prefix('admin')
         Route::post('articles/upload-image', [ArticleController::class, 'uploadImage'])->name('articles.upload-image');
         Route::resource('articles', ArticleController::class)->names('articles');
         Route::resource('announcements', AnnouncementController::class)->names('announcements')->except(['show']);
+
+        // Manajemen Proyek COS
+        Route::patch('proyek/{project}/toggle', [\App\Http\Controllers\Admin\ProjectController::class, 'toggle'])->name('proyek.toggle');
+        Route::post('proyek/reorder', [\App\Http\Controllers\Admin\ProjectController::class, 'reorder'])->name('proyek.reorder');
+        Route::post('proyek/{project}/images', [\App\Http\Controllers\Admin\ProjectController::class, 'uploadImages'])->name('proyek.images.store');
+        Route::delete('proyek/images/{image}', [\App\Http\Controllers\Admin\ProjectController::class, 'destroyImage'])->name('proyek.images.destroy');
+        Route::resource('proyek', \App\Http\Controllers\Admin\ProjectController::class)
+            ->parameters(['proyek' => 'project'])
+            ->names('proyek');
 
         // Pendaftaran
         // ⚠️ Route export HARUS di atas Route::resource agar tidak tertangkap sebagai parameter {registration}

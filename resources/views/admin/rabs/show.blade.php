@@ -51,8 +51,9 @@
     <div class="card">
         <div class="card-header"><span class="card-title">Informasi Kegiatan</span></div>
         <div class="card-body">
-            <table style="width:100%;border-collapse:collapse;">
-                <tr><td style="padding:8px 0;color:var(--text-secondary);width:40%;font-size:13px;">Nama Kegiatan</td><td style="padding:8px 0;font-weight:500;font-size:13px;">{{ $rab->activity_name }}</td></tr>
+            <div class="table-wrap" style="border:none;box-shadow:none;padding:0;">
+            <table style="width:100%;border-collapse:collapse;min-width:auto;">
+                <tr><td style="padding:8px 0;color:var(--text-secondary);width:40%;font-size:13px;">Nama Kegiatan</td><td style="padding:8px 0;font-weight:500;font-size:13px;word-break:break-word;">{{ $rab->activity_name }}</td></tr>
                 <tr><td style="padding:8px 0;color:var(--text-secondary);font-size:13px;">Periode</td><td style="padding:8px 0;font-size:13px;">{{ $rab->period->name ?? '-' }}</td></tr>
                 <tr><td style="padding:8px 0;color:var(--text-secondary);font-size:13px;">Tanggal</td><td style="padding:8px 0;font-size:13px;">{{ $rab->date?->format('d F Y') }}</td></tr>
                 <tr style="border-top:1px solid var(--border-color);">
@@ -67,7 +68,7 @@
                 <tr style="border-top:1px solid var(--border-color);">
                     <td colspan="2" style="padding:10px 0 0;">
                         <div style="font-size:12px;color:var(--text-secondary);margin-bottom:4px;">Keterangan</div>
-                        <div style="font-size:13px;">{{ $rab->description }}</div>
+                        <div style="font-size:13px;word-break:break-word;">{{ $rab->description }}</div>
                     </td>
                 </tr>
                 @endif
@@ -76,6 +77,7 @@
                     <td style="padding:10px 0 8px;font-size:13px;">{{ $rab->creator->name ?? '-' }}</td>
                 </tr>
             </table>
+            </div>
         </div>
     </div>
 
@@ -91,6 +93,7 @@
 <div class="card">
     <div class="card-header"><span class="card-title">Rincian Anggaran</span></div>
     <div class="card-body" style="padding:0;">
+        <div class="desktop-table-view table-wrap">
         <table class="table">
             <thead>
                 <tr>
@@ -125,6 +128,41 @@
                 </tr>
             </tfoot>
         </table>
+        </div>
+
+        {{-- Mobile Card Layout --}}
+        <div class="mobile-card-list">
+            @forelse($rab->items as $i => $item)
+                <div class="mobile-data-card">
+                    <div class="mobile-card-header">
+                        <div class="mobile-card-title">{{ $item->description }}</div>
+                        <span class="badge badge-gray">Item #{{ $i + 1 }}</span>
+                    </div>
+                    <div class="mobile-card-body">
+                        <div class="mobile-card-row">
+                            <span class="mobile-card-label">Volume & Satuan</span>
+                            <span class="mobile-card-value">{{ number_format($item->quantity, 0, ',', '.') }} {{ $item->unit }}</span>
+                        </div>
+                        <div class="mobile-card-row">
+                            <span class="mobile-card-label">Harga Satuan</span>
+                            <span class="mobile-card-value">Rp {{ number_format($item->unit_price, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="mobile-card-row">
+                            <span class="mobile-card-label">Subtotal</span>
+                            <span class="mobile-card-value" style="font-weight:700;color:var(--primary-color);">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</span>
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <div class="mobile-card-empty">
+                    Belum ada item anggaran.
+                </div>
+            @endforelse
+            <div style="padding:16px;background:var(--gray-50);border-top:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-weight:600;">Total Anggaran</span>
+                <span style="font-weight:700;font-size:16px;color:var(--primary-color);">Rp {{ number_format($rab->total, 0, ',', '.') }}</span>
+            </div>
+        </div>
     </div>
 </div>
 

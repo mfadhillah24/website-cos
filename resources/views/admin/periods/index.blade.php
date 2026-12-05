@@ -15,8 +15,8 @@
         </a>
         @endcan
     </div>
-    <div class="table-wrap">
-        <table>
+    <div class="desktop-table-view table-wrap">
+        <table class="table">
             <thead>
                 <tr>
                     <th>#</th>
@@ -79,6 +79,59 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    {{-- Mobile Card Layout --}}
+    <div class="mobile-card-list">
+        @forelse ($periods as $period)
+            <div class="mobile-data-card">
+                <div class="mobile-card-header">
+                    <div>
+                        <div class="mobile-card-title">{{ $period->name }}</div>
+                        <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">
+                            {{ $period->start_date->format('d M Y') }} – {{ $period->end_date->format('d M Y') }}
+                        </div>
+                    </div>
+                    <div>
+                        @if($period->is_active)
+                            <span class="badge badge-blue">Aktif</span>
+                        @else
+                            <span class="badge badge-gray">Demisioner</span>
+                        @endif
+                    </div>
+                </div>
+                @if($period->closed_at)
+                <div class="mobile-card-body">
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Ditutup Oleh</span>
+                        <span class="mobile-card-value">
+                            {{ $period->closedBy->name ?? '—' }} ({{ $period->closed_at->format('d M Y') }})
+                        </span>
+                    </div>
+                </div>
+                @endif
+                <div class="mobile-card-actions">
+                    <a href="{{ route('admin.periods.edit', $period) }}" class="btn btn-secondary btn-sm" style="flex:1;justify-content:center;">Edit</a>
+                    @if($period->is_active)
+                        <form method="POST" action="{{ route('admin.periods.close', $period) }}" style="display:inline-flex;">
+                            @csrf @method('PATCH')
+                            <button type="submit" class="btn btn-warning btn-sm"
+                                onclick="return confirm('Tutup periode {{ $period->name }}? Tindakan ini tidak dapat dibatalkan.')">
+                                Tutup
+                            </button>
+                        </form>
+                    @endif
+                    <form method="POST" action="{{ route('admin.periods.destroy', $period) }}" style="display:inline-flex;">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Hapus periode {{ $period->name }}?')">Hapus</button>
+                    </form>
+                </div>
+            </div>
+        @empty
+            <div class="mobile-card-empty">
+                Belum ada data periode kepengurusan.
+            </div>
+        @endforelse
     </div>
     @if($periods->hasPages())
         <div class="card-footer">

@@ -7,15 +7,15 @@
 @section('content')
 
 {{-- Welcome Banner --}}
-<div style="background: var(--navy-900);;
-    border-radius: 16px; padding: 32px 36px; margin-bottom: 28px; color: white; position:relative; overflow:hidden;">
+<div style="background: var(--navy-900);
+    border-radius: 16px; padding: clamp(20px, 4vw, 36px); margin-bottom: 28px; color: white; position:relative; overflow:hidden;">
     <div style="position:absolute;top:-20px;right:-20px;width:180px;height:180px;
         background:rgba(255,255,255,0.05);border-radius:50%;"></div>
     <div style="position:absolute;bottom:-40px;right:60px;width:100px;height:100px;
         background:rgba(33, 21, 195, 0.04);border-radius:50%;"></div>
     <p style="font-size:13px;opacity:.65;margin-bottom:6px;letter-spacing:.5px;text-transform:uppercase;">Selamat Datang</p>
-    <h2 style="font-size:26px;font-weight:700;margin-bottom:4px;">{{ $user->name }}</h2>
-    <p style="font-size:15px;opacity:.8;margin-bottom:12px;">
+    <h2 class="cos-heading" style="font-family: 'DM Serif Display', 'Playfair Display', Georgia, serif; font-size:clamp(20px, 3vw, 26px);font-weight:700;margin-bottom:4px;word-break:break-word;color:white;">{{ $user->name }}</h2>
+    <p style="font-size:14px;opacity:.8;margin-bottom:12px;word-break:break-word;">
         {{ $user->kabidLabel() }} &mdash;
         <strong>{{ $division?->name ?? 'Bidang belum ditentukan' }}</strong>
     </p>
@@ -68,7 +68,7 @@
 </div>
 
 {{-- Two Column: Program Kerja + Kegiatan Terbaru --}}
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+<div class="grid-2" style="gap:24px;">
 
     {{-- Program Kerja Terbaru --}}
     <div class="card">
@@ -80,7 +80,7 @@
             @forelse($programs as $prog)
             <div style="padding:14px 20px;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;">
                 <div>
-                    <div style="font-weight:600;font-size:14px;color:var(--gray-800);">{{ $prog->name }}</div>
+                    <div style="font-weight:600;font-size:14px;color:var(--gray-800);">{{ $prog->title }}</div>
                     <div style="font-size:12px;color:var(--gray-400);">PJ: {{ $prog->pic?->name ?? '-' }}</div>
                 </div>
                 <span class="badge badge-{{ $prog->status === 'selesai' ? 'green' : ($prog->status === 'berjalan' ? 'blue' : 'gray') }}">

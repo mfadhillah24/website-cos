@@ -22,7 +22,7 @@
                 <input type="text" name="type" value="{{ old('type') }}" class="form-control" placeholder="Contoh: Rapat, Kegiatan, Pelatihan">
             </div>
 
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="grid-2" style="gap:16px;">
                 <div class="form-group">
                     <label class="form-label">Tanggal Mulai <span style="color:red">*</span></label>
                     <input type="date" name="agenda_date" id="agenda_date" value="{{ old('agenda_date') }}" class="form-control @error('agenda_date') is-invalid @enderror" required>
@@ -36,7 +36,7 @@
             </div>
 
             {{-- Jam hanya tampil jika 1 hari --}}
-            <div id="time-fields" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div id="time-fields" class="grid-2" style="gap:16px;">
                 <div class="form-group">
                     <label class="form-label">Waktu Mulai</label>
                     <input type="time" name="start_time" id="start_time" value="{{ old('start_time') }}" class="form-control">

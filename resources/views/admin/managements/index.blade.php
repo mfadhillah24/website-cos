@@ -36,8 +36,8 @@
         </div>
     </div>
     
-    <div class="table-wrap">
-        <table>
+    <div class="desktop-table-view table-wrap">
+        <table class="table">
             <thead>
                 <tr>
                     <th>Anggota</th>
@@ -100,6 +100,59 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    {{-- Mobile Card Layout --}}
+    <div class="mobile-card-list">
+        @forelse ($managements as $management)
+            <div class="mobile-data-card">
+                <div class="mobile-card-header">
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <div style="width:40px;height:40px;border-radius:20px;background:var(--primary-light, #eff6ff);color:var(--primary-color, #2563eb);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;">
+                            {{ strtoupper(substr($management->member->name, 0, 2)) }}
+                        </div>
+                        <div>
+                            <div class="mobile-card-title">{{ $management->member->name }}</div>
+                            <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">{{ $management->position->name }}</div>
+                        </div>
+                    </div>
+                    <div>
+                        @if($management->user_id)
+                            <span class="badge badge-blue">Terhubung</span>
+                        @else
+                            <span class="badge badge-gray">Belum Akun</span>
+                        @endif
+                    </div>
+                </div>
+                <div class="mobile-card-body">
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">NIM</span>
+                        <span class="mobile-card-value">{{ $management->member->nim ?? '-' }}</span>
+                    </div>
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Mulai Menjabat</span>
+                        <span class="mobile-card-value">{{ $management->started_at->format('d M Y') }}</span>
+                    </div>
+                    @if($management->notes)
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Catatan</span>
+                        <span class="mobile-card-value">{{ $management->notes }}</span>
+                    </div>
+                    @endif
+                </div>
+                <div class="mobile-card-actions">
+                    <a href="{{ route('admin.managements.edit', $management) }}" class="btn btn-secondary btn-sm" style="flex:1;justify-content:center;">Edit</a>
+                    <form method="POST" action="{{ route('admin.managements.destroy', $management) }}" style="display:inline-flex;">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Hapus pengurus ini dari jabatan tersebut?')">Hapus</button>
+                    </form>
+                </div>
+            </div>
+        @empty
+            <div class="mobile-card-empty">
+                Belum ada pengurus di periode aktif ini.
+            </div>
+        @endforelse
     </div>
 </div>
 @endsection

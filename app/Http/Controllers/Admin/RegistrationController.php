@@ -100,12 +100,22 @@ class RegistrationController extends Controller
         // Generate base64 logo — wajib agar lolos open_basedir restriction di hosting
         $logoBase64 = null;
         $orgLogo = \App\Models\Setting::get('org_logo');
-        if ($orgLogo) {
-            $path = public_path('images/' . $orgLogo);
+        $candidates = array_filter(array_unique([
+            $orgLogo ? 'images/' . $orgLogo : null,
+            'images/logo.png',
+            'images/logo-cos.png',
+            'images/logo_pdf.png',
+        ]));
+
+        foreach ($candidates as $candidate) {
+            $path = public_path($candidate);
             if (file_exists($path)) {
                 $type = pathinfo($path, PATHINFO_EXTENSION);
-                $data = file_get_contents($path);
-                $logoBase64 = 'data:image/' . $type . ';base64,' . base64_encode($data);
+                $data = @file_get_contents($path);
+                if ($data !== false && strlen($data) > 0) {
+                    $logoBase64 = 'data:image/' . $type . ';base64,' . base64_encode($data);
+                    break;
+                }
             }
         }
 

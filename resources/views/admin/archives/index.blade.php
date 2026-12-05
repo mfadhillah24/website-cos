@@ -73,8 +73,8 @@
 </div>
 
 <div class="card">
-    <div class="table-wrap">
-        <table>
+    <div class="desktop-table-view table-wrap">
+        <table class="table">
             <thead>
                 <tr>
                     <th>Dokumen</th>
@@ -176,6 +176,101 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    {{-- Mobile Card Layout --}}
+    <div class="mobile-card-list">
+        @forelse ($archives as $archive)
+            <div class="mobile-data-card">
+                <div class="mobile-card-header">
+                    <div>
+                        <div class="mobile-card-title">{{ $archive->name }}</div>
+                        @if($archive->document_number)
+                            <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">{{ $archive->document_number }}</div>
+                        @endif
+                    </div>
+                    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+                        @if($archive->status == 'active')
+                            <span class="badge badge-green">Aktif</span>
+                        @else
+                            <span class="badge badge-gray">Diarsipkan</span>
+                        @endif
+                        @if($archive->visibility == 'public')
+                            <span class="badge badge-blue">Public</span>
+                        @elseif($archive->visibility == 'internal')
+                            <span class="badge badge-yellow">Internal</span>
+                        @else
+                            <span class="badge badge-red">Restricted</span>
+                        @endif
+                    </div>
+                </div>
+                <div class="mobile-card-body">
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Kategori / Periode</span>
+                        <span class="mobile-card-value">
+                            <span class="badge badge-gray">{{ $archive->category }}</span>
+                            @if($archive->period)
+                                <span style="font-size:12px;color:var(--text-secondary);margin-left:4px;">({{ $archive->period->name }})</span>
+                            @endif
+                        </span>
+                    </div>
+                    @if($archive->activity)
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Kegiatan</span>
+                        <span class="mobile-card-value">{{ $archive->activity->title }}</span>
+                    </div>
+                    @endif
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Tgl Dokumen</span>
+                        <span class="mobile-card-value">{{ $archive->document_date ? $archive->document_date->format('d M Y') : '-' }}</span>
+                    </div>
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Uploader</span>
+                        <span class="mobile-card-value">{{ $archive->uploader ? $archive->uploader->name : 'Sistem' }}</span>
+                    </div>
+                </div>
+                <div class="mobile-card-actions">
+                    @if(request()->has('trashed'))
+                        @can('restore', $archive)
+                        <form action="{{ route('admin.archives.restore', $archive->id) }}" method="POST" style="display:inline-flex;">
+                            @csrf
+                            <button type="submit" class="btn btn-sm btn-green" onclick="return confirm('Pulihkan arsip ini?')">Restore</button>
+                        </form>
+                        @endcan
+                        @can('forceDelete', $archive)
+                        <form action="{{ route('admin.archives.forceDelete', $archive->id) }}" method="POST" style="display:inline-flex;">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Hapus PERMANEN arsip ini beserta filenya?')">Delete</button>
+                        </form>
+                        @endcan
+                    @else
+                        @can('view', $archive)
+                        <a href="{{ route('admin.archives.show', $archive->id) }}" class="btn btn-sm btn-secondary" style="flex:1;justify-content:center;">Detail</a>
+                        <a href="{{ route('admin.archives.download', $archive->id) }}" class="btn btn-sm btn-primary" style="flex:1;justify-content:center;">Unduh</a>
+                        @endcan
+                        
+                        @can('update', $archive)
+                        <a href="{{ route('admin.archives.edit', $archive->id) }}" class="btn btn-sm btn-secondary" style="flex:1;justify-content:center;">Edit</a>
+                        @endcan
+
+                        @can('delete', $archive)
+                        <form action="{{ route('admin.archives.destroy', $archive->id) }}" method="POST" style="display:inline-flex;">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Pindahkan arsip ini ke tempat sampah?')">Hapus</button>
+                        </form>
+                        @endcan
+                    @endif
+                </div>
+            </div>
+        @empty
+            <div class="mobile-card-empty">
+                @if(request()->has('trashed'))
+                    Tempat sampah kosong.
+                @else
+                    Tidak ada arsip yang ditemukan.
+                @endif
+            </div>
+        @endforelse
     </div>
     @if($archives->hasPages())
         <div class="card-footer">

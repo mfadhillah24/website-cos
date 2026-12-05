@@ -1,0 +1,467 @@
+/* ============================================================
+   GLOBAL FORM DESIGN SYSTEM — BLUE THEME
+   UKM-IT Cyber Open Source (COS) UNITAMA
+   ============================================================ */
+
+:root {
+    --color-accent: #2563eb;
+    --color-accent-soft: #eff6ff;
+    --color-accent-hover: #1d4ed8;
+
+    --color-border: #bfdbfe;
+    --color-border-input: rgba(37, 99, 235, 0.4);
+    --color-border-hover: rgba(37, 99, 235, 0.6);
+    --color-error: #dc2626;
+    --color-error-soft: #fef2f2;
+    --color-success: #16a34a;
+
+    --color-field-bg: #ffffff;
+    --color-field-text: #1e293b;
+    --color-placeholder: #94a3b8;
+
+    --color-disabled-bg: #f1f5f9;
+    --color-disabled-border: #e2e8f0;
+    --color-disabled-text: #94a3b8;
+
+    --radius: 8px;
+    --field-height: 42px;
+
+    --field-font-size: 14px;
+    --label-font-size: 13px;
+
+    --focus-ring: rgba(37, 99, 235, 0.15);
+}
+
+/* ============================================================
+   GLOBAL FIELD STYLING
+   Applies to standard form classes and native elements
+   ============================================================ */
+
+/* Base input, select, textarea */
+.cos-form-input,
+.form-control,
+.ui-input {
+    display: block;
+    width: 100%;
+    height: var(--field-height);
+    padding: 0 12px;
+    font-size: var(--field-font-size);
+    font-family: inherit;
+    line-height: 1.5;
+    color: var(--color-field-text);
+    background-color: var(--color-field-bg);
+    border: 1px solid var(--color-border-input);
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+    box-sizing: border-box;
+}
+
+/* Hover State */
+.cos-form-input:hover:not(:disabled):not([readonly]),
+.form-control:hover:not(:disabled):not([readonly]),
+.ui-input:hover:not(:disabled):not([readonly]) {
+    border-color: var(--color-border-hover);
+}
+
+/* Focus State */
+.cos-form-input:focus,
+.form-control:focus,
+.ui-input:focus {
+    border-color: var(--color-accent) !important;
+    border-width: 1.5px;
+    box-shadow: 0 0 0 3px var(--focus-ring) !important;
+    outline: none !important;
+}
+
+/* Placeholder */
+.cos-form-input::placeholder,
+.form-control::placeholder,
+.ui-input::placeholder {
+    color: var(--color-placeholder);
+    opacity: 1;
+}
+
+/* Error State */
+.cos-form-input.is-invalid,
+.cos-form-input.has-error,
+.form-control.is-invalid,
+.form-control.has-error,
+.ui-input.is-invalid,
+.ui-input.has-error {
+    border-color: var(--color-error) !important;
+    border-width: 1.5px;
+}
+
+.cos-form-input.is-invalid:focus,
+.form-control.is-invalid:focus,
+.ui-input.is-invalid:focus {
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15) !important;
+}
+
+/* Disabled & Readonly */
+.cos-form-input:disabled,
+.form-control:disabled,
+.ui-input:disabled {
+    background-color: var(--color-disabled-bg);
+    border-color: var(--color-disabled-border);
+    color: var(--color-disabled-text);
+    cursor: not-allowed;
+    opacity: 0.85;
+}
+
+.cos-form-input[readonly],
+.form-control[readonly],
+.ui-input[readonly] {
+    background-color: var(--color-disabled-bg);
+    border-color: var(--color-disabled-border);
+    color: var(--color-field-text);
+    cursor: default;
+}
+
+/* Textarea */
+textarea.cos-form-input,
+textarea.form-control,
+textarea.ui-input {
+    height: auto;
+    min-height: 96px;
+    padding: 10px 12px;
+    line-height: 1.6;
+    resize: vertical;
+}
+
+/* Select */
+select.cos-form-input,
+select.form-control,
+select.ui-input {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    padding-right: 38px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px 16px;
+    cursor: pointer;
+}
+
+select.cos-form-input[multiple],
+select.form-control[multiple] {
+    height: auto;
+    padding-right: 12px;
+    background-image: none;
+}
+
+/* File Input */
+input[type="file"].cos-form-input,
+input[type="file"].form-control,
+input[type="file"].ui-input {
+    height: var(--field-height);
+    padding: 4px 6px;
+    line-height: 1.8;
+}
+
+input[type="file"]::file-selector-button,
+.cos-file-selector::file-selector-button {
+    height: 32px;
+    padding: 0 14px;
+    margin-right: 12px;
+    border: none;
+    border-radius: 6px;
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease;
+}
+
+input[type="file"]::file-selector-button:hover,
+.cos-file-selector::file-selector-button:hover {
+    background-color: var(--color-accent);
+    color: #ffffff;
+}
+
+/* Checkbox & Radio */
+input[type="checkbox"].cos-form-checkbox,
+input[type="radio"].cos-form-radio,
+.form-check-input {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    vertical-align: middle;
+    background-color: #ffffff;
+    border: 1.5px solid var(--color-border-input);
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+input[type="checkbox"].cos-form-checkbox,
+input[type="checkbox"].form-check-input {
+    border-radius: 5px;
+}
+
+input[type="radio"].cos-form-radio,
+input[type="radio"].form-check-input {
+    border-radius: 50%;
+}
+
+input[type="checkbox"]:checked,
+input[type="radio"]:checked {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+}
+
+input[type="checkbox"]:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+input[type="radio"]:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 24 24' fill='white'%3E%3Ccircle cx='12' cy='12' r='8'%3E%3C/circle%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* ============================================================
+   FORM LABELS, HINTS, ERRORS & GROUPS
+   ============================================================ */
+
+.form-group,
+.cos-form-field {
+    margin-bottom: 18px;
+}
+
+.form-label,
+.cos-form-label {
+    display: block;
+    font-size: var(--label-font-size);
+    font-weight: 500;
+    color: #334155;
+    margin-bottom: 6px;
+    line-height: 1.4;
+}
+
+.cos-required,
+.form-label .required {
+    color: var(--color-error);
+    font-weight: 600;
+    margin-left: 2px;
+}
+
+.invalid-feedback,
+.cos-form-error,
+.ui-error {
+    display: block;
+    font-size: 12px;
+    color: var(--color-error);
+    margin-top: 5px;
+    line-height: 1.35;
+    font-weight: 500;
+}
+
+.form-text,
+.cos-form-hint {
+    display: block;
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 5px;
+    line-height: 1.35;
+}
+
+/* ============================================================
+   FORM SECTION COMPONENT
+   ============================================================ */
+
+.cos-form-section {
+    margin-top: 28px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1.5px solid var(--color-border);
+}
+
+.cos-form-section:first-child {
+    margin-top: 0;
+}
+
+.cos-form-section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.cos-form-section-icon {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent);
+    border-radius: 7px;
+    flex-shrink: 0;
+}
+
+.cos-form-section-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+    margin: 0;
+}
+
+.cos-form-section-desc {
+    font-size: 12.5px;
+    color: #64748b;
+    margin-top: 2px;
+    margin-left: 40px;
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+
+.cos-btn,
+.btn-cos-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: var(--radius);
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 180ms ease;
+    border: 1px solid transparent;
+    outline: none;
+    line-height: 1.4;
+    height: var(--field-height);
+}
+
+.cos-btn-primary,
+.btn-cos-primary {
+    background-color: var(--color-accent);
+    color: #ffffff;
+    border-color: var(--color-accent);
+}
+
+.cos-btn-primary:hover:not(:disabled),
+.btn-cos-primary:hover:not(:disabled) {
+    background-color: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+    color: #ffffff;
+}
+
+.cos-btn-secondary {
+    background-color: #ffffff;
+    border-color: #cbd5e1;
+    color: #334155;
+}
+
+.cos-btn-secondary:hover:not(:disabled) {
+    background-color: #f8fafc;
+    border-color: #94a3b8;
+    color: #0f172a;
+}
+
+.cos-btn-danger {
+    background-color: var(--color-error);
+    border-color: var(--color-error);
+    color: #ffffff;
+}
+
+.cos-btn-danger:hover:not(:disabled) {
+    background-color: #b91c1c;
+    border-color: #b91c1c;
+    color: #ffffff;
+}
+
+.cos-btn:disabled,
+.btn-cos-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.cos-btn:focus-visible {
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* ============================================================
+   FORM LAYOUT SYSTEM (Desktop 2-Col, Mobile 1-Col)
+   ============================================================ */
+
+.cos-form-grid,
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.cos-col-span-full,
+.form-col-full,
+.col-span-full {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 768px) {
+    .cos-form-grid,
+    .form-grid {
+        grid-template-columns: 1fr !important;
+        gap: 14px;
+    }
+}
+
+/* ============================================================
+   RICH TEXT EDITOR (TinyMCE) BLUE THEME HARMONIZATION
+   ============================================================ */
+
+.tox-tinymce {
+    border: 1px solid var(--color-border-input) !important;
+    border-radius: var(--radius) !important;
+    overflow: hidden !important;
+    transition: border-color 200ms ease, box-shadow 200ms ease !important;
+}
+
+.tox-tinymce:hover {
+    border-color: var(--color-border-hover) !important;
+}
+
+.tox:not([dir=rtl]).tox-tinymce--focused,
+.tox-tinymce:focus-within {
+    border-color: var(--color-accent) !important;
+    border-width: 1.5px !important;
+    box-shadow: 0 0 0 3px var(--focus-ring) !important;
+}
+
+.tox .tox-toolbar,
+.tox .tox-toolbar__overflow,
+.tox .tox-toolbar__primary {
+    background-color: #f8fafc !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+
+.tox .tox-tbtn--enabled,
+.tox .tox-tbtn:hover {
+    background: var(--color-accent-soft) !important;
+}
+
+.tox .tox-tbtn:hover svg {
+    fill: var(--color-accent) !important;
+}
+
+.tox .tox-statusbar {
+    border-top: 1px solid #e2e8f0 !important;
+    background-color: #f8fafc !important;
+}

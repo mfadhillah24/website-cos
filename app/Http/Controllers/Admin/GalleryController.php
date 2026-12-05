@@ -44,7 +44,7 @@ class GalleryController extends Controller
         // Semua user yang login bisa menyimpan foto
 
         $request->validate([
-            'photos.*'    => ['required', 'image', 'max:3072'],
+            'photos.*'    => ['required', 'image', 'max:20480'],
             'activity_id' => ['nullable', 'exists:activities,id'],
             'division_id' => ['nullable', 'exists:divisions,id'],
             'caption'     => ['nullable', 'string', 'max:255'],

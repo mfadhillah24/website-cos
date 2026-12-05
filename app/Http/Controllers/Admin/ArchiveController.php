@@ -79,7 +79,7 @@ class ArchiveController extends Controller
             'period_id'       => 'nullable|exists:periods,id',
             'activity_id'     => 'nullable|exists:activities,id',
             'visibility'      => 'required|in:public,internal,restricted',
-            'file'            => 'required|file|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png|max:10240',
+            'file'            => 'required|file|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png|max:51200',
         ]);
 
         $validated['file_path']   = $request->file('file')->store('archives', 'local');
@@ -122,7 +122,7 @@ class ArchiveController extends Controller
             'activity_id'     => 'nullable|exists:activities,id',
             'visibility'      => 'required|in:public,internal,restricted',
             'status'          => 'required|in:active,archived',
-            'file'            => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png|max:10240',
+            'file'            => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png|max:51200',
         ]);
 
         if ($request->hasFile('file')) {

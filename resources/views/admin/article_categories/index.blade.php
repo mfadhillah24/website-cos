@@ -16,8 +16,8 @@
         @endcan
     </div>
 
-    <div class="table-wrap">
-        <table>
+    <div class="desktop-table-view table-wrap">
+        <table class="table">
             <thead>
                 <tr>
                     <th>Nama Kategori</th>
@@ -56,6 +56,44 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    {{-- Mobile Card Layout --}}
+    <div class="mobile-card-list">
+        @forelse ($categories as $category)
+            <div class="mobile-data-card">
+                <div class="mobile-card-header">
+                    <div>
+                        <div class="mobile-card-title">{{ $category->name }}</div>
+                        <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">{{ $category->slug }}</div>
+                    </div>
+                    <div>
+                        <span class="badge badge-blue">{{ $category->articles_count }} artikel</span>
+                    </div>
+                </div>
+                @if($category->description)
+                <div class="mobile-card-body">
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Deskripsi</span>
+                        <span class="mobile-card-value">{{ $category->description }}</span>
+                    </div>
+                </div>
+                @endif
+                @can('manage_news')
+                <div class="mobile-card-actions">
+                    <a href="{{ route('admin.article-categories.edit', $category) }}" class="btn btn-secondary btn-sm" style="flex:1;justify-content:center;">Edit</a>
+                    <form method="POST" action="{{ route('admin.article-categories.destroy', $category) }}" style="display:inline-flex;">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Hapus kategori ini?')">Hapus</button>
+                    </form>
+                </div>
+                @endcan
+            </div>
+        @empty
+            <div class="mobile-card-empty">
+                Belum ada kategori artikel.
+            </div>
+        @endforelse
     </div>
 </div>
 @endsection

@@ -39,7 +39,7 @@ class AchievementController extends Controller
             'year' => 'required|integer|min:2000',
             'event_name' => 'nullable|string|max:255',
             'description' => 'nullable|string',
-            'photo' => 'nullable|image|max:2048',
+            'photo' => 'nullable|image|max:10240',
         ]);
 
         $validated['division_id'] = $divisionId;
@@ -78,7 +78,7 @@ class AchievementController extends Controller
             'year' => 'required|integer|min:2000',
             'event_name' => 'nullable|string|max:255',
             'description' => 'nullable|string',
-            'photo' => 'nullable|image|max:2048',
+            'photo' => 'nullable|image|max:10240',
         ]);
 
         if ($request->hasFile('photo')) {

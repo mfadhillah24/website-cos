@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
             ArticleSeeder::class,
             RegistrationSeeder::class,
             DivisionReportSeeder::class,
+            ProjectSeeder::class,
         ]);
     }
 }

@@ -7,6 +7,9 @@
 
 {{-- BREADCRUMB & HERO --}}
 <section class="relative bg-white overflow-hidden pb-16 pt-8 border-b border-gray-100">
+    {{-- Abstract Geometric Background Shapes --}}
+    <x-cos-shapes variant="division" />
+
     <div class="absolute inset-0 z-0">
         @if($division->cover_image)
             <img src="{{ asset('images/' . $division->cover_image) }}" alt="Cover {{ $division->name }}" class="w-full h-full object-cover opacity-10">
@@ -51,7 +54,8 @@
                 @endif
             </div>
             <div>
-                <h1 class="text-4xl md:text-5xl font-bold mb-4 text-[#071A52]">{{ $division->name }}</h1>
+                <h1 class="cos-heading text-4xl md:text-5xl font-bold mb-4 text-[#102A56]"
+                    style="font-family: 'DM Serif Display', 'Playfair Display', Georgia, serif;">{{ $division->name }}</h1>
                 <p class="text-gray-600 max-w-3xl leading-relaxed text-lg mb-6">{{ $division->description }}</p>
                 <div class="flex flex-wrap gap-4 text-sm">
                     <div class="flex items-center gap-2 bg-white text-[#071A52] px-4 py-2 rounded-full border border-gray-200 shadow-sm hover:border-[#1A73E8] transition-colors">
@@ -74,8 +78,11 @@
 
 {{-- FOKUS DIVISI --}}
 @if($division->focus_areas && count($division->focus_areas) > 0)
-<section class="py-12 bg-gray-50 border-b border-gray-200">
-    <div class="section-container">
+<section class="py-12 bg-gray-50 border-b border-gray-200 relative overflow-hidden">
+    {{-- Abstract Geometric Background Shapes --}}
+    <x-cos-shapes variant="minimal" />
+
+    <div class="section-container relative z-10">
         <div class="flex flex-col md:flex-row items-center gap-6">
             <h2 class="text-xl font-bold text-[#071A52] shrink-0">Fokus Divisi:</h2>
             <div class="flex flex-wrap gap-3">
@@ -90,8 +97,11 @@
 </section>
 @endif
 
-<section class="section-spacing bg-gray-50">
-    <div class="section-container">
+<section class="section-spacing bg-gray-50 relative overflow-hidden">
+    {{-- Abstract Geometric Background Shapes --}}
+    <x-cos-shapes variant="division" />
+
+    <div class="section-container relative z-10">
         
         {{-- PROGRAM KERJA --}}
         <div class="mb-20">
@@ -285,8 +295,11 @@
 </section>
 
 {{-- CTA --}}
-<section class="py-16 bg-gradient-to-r from-[#071A52] to-[#1A73E8] text-white text-center">
-    <div class="container mx-auto px-4">
+<section class="py-16 bg-gradient-to-r from-[#071A52] to-[#1A73E8] text-white text-center relative overflow-hidden">
+    {{-- Abstract Geometric Background Shapes --}}
+    <x-cos-shapes variant="cta" />
+
+    <div class="container mx-auto px-4 relative z-10">
         <h2 class="text-3xl md:text-4xl font-bold mb-4">Tertarik berkembang bersama divisi ini?</h2>
         <p class="text-lg text-blue-100 mb-8 max-w-2xl mx-auto">Mari bergabung dan tingkatkan skill Anda bersama kami di Divisi {{ $division->name }}.</p>
         <a href="{{ route('register') }}" class="inline-flex items-center justify-center px-8 py-3.5 text-base font-bold text-[#071A52] bg-white rounded-full hover:bg-gray-100 hover:scale-105 transition-all shadow-xl">

@@ -16,8 +16,8 @@ class UpdateDivisionRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255', 'unique:divisions,name,' . $this->route('division')->id],
             'description' => ['nullable', 'string'],
-            'logo' => ['nullable', 'image', 'max:2048'],
-            'cover_image' => ['nullable', 'image', 'max:2048'],
+            'logo' => ['nullable', 'image', 'max:10240'],
+            'cover_image' => ['nullable', 'image', 'max:10240'],
             'focus_areas' => ['nullable', 'string'],
             'is_active' => ['nullable', 'boolean'],
         ];

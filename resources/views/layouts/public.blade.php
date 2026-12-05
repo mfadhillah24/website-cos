@@ -22,7 +22,7 @@
     {{-- Fonts --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..800&family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -41,7 +41,7 @@
         $github    = \App\Models\Setting::get('social_github');
         $email     = \App\Models\Setting::get('social_email');
         $isTentangActive   = request()->routeIs('public.tentang') || request()->routeIs('public.organisasi') || request()->routeIs('public.divisi') || request()->routeIs('public.divisi.show');
-        $isAktivitasActive = request()->routeIs('public.kegiatan') || request()->routeIs('public.kegiatan.show') || request()->routeIs('public.berita') || request()->routeIs('public.berita.show') || request()->routeIs('public.galeri');
+        $isAktivitasActive = request()->routeIs('public.kegiatan') || request()->routeIs('public.kegiatan.show') || request()->routeIs('public.berita') || request()->routeIs('public.berita.show') || request()->routeIs('public.galeri') || request()->routeIs('public.proyek*');
 
         // ── Global countdown data (used by navbar preview on every page) ──
         $isHomePage = request()->routeIs('home');
@@ -68,7 +68,16 @@
     @endphp
 
     <nav class="pub-navbar" id="pub-navbar" role="navigation" aria-label="Navigasi utama"
-         style="background:rgba(255,255,255,0.95)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);">
+     style="background: #2563EB;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 2px 16px rgba(37, 99, 235, 0.25);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;">
         <div class="section-container h-full flex items-center justify-between gap-4">
 
             {{-- Brand --}}
@@ -78,7 +87,7 @@
                 @else
                     <img src="{{ asset('images/logo.png') }}" alt="Logo COS" class="h-8 w-auto object-contain">
                 @endif
-                <span class="text-xs sm:text-sm font-bold text-primary-navy tracking-tight leading-tight max-w-[140px] sm:max-w-none">{{ $orgName }}</span>
+                <span class="text-xs sm:text-sm font-bold text-white tracking-tight leading-tight max-w-[140px] sm:max-w-none">{{ $orgName }}</span>
             </a>
 
             {{-- Navbar Event Preview (Countdown Morph) --}}
@@ -157,6 +166,10 @@
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                             Galeri
                         </a>
+                        <a href="{{ route('public.proyek') }}" role="menuitem" class="nav-dropdown-item {{ request()->routeIs('public.proyek*') ? 'active' : '' }}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                            Proyek Showcase
+                        </a>
                     </div>
                 </div>
 
@@ -164,17 +177,17 @@
 
                 <div class="ml-3 flex items-center gap-2">
                     @auth
-                        <a href="{{ route('admin.dashboard') }}" class="btn-secondary !py-1.5 !text-sm">Dashboard</a>
+                        <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 text-sm font-medium rounded-lg text-white bg-white/15 hover:bg-white/25 border border-white/30 transition-colors shadow-sm">Dashboard</a>
                     @else
                         <a href="{{ route('login') }}" class="nav-link-pub">Login</a>
-                        <a href="{{ route('register') }}" class="btn-primary !py-1.5 !text-sm !rounded-lg">Daftar</a>
+                        <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-2 px-4 py-1.5 text-sm font-semibold rounded-lg text-white bg-white/20 hover:bg-white/30 border border-white/40 transition-colors shadow-sm">Daftar</a>
                     @endauth
                 </div>
             </div>
 
             {{-- Mobile Hamburger --}}
             <button id="mobile-menu-btn"
-                    class="lg:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary-navy/20"
+                    class="lg:hidden p-2 rounded-lg hover:bg-white/10 text-white transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-white/30"
                     aria-label="Buka atau tutup menu navigasi"
                     aria-expanded="false"
                     aria-controls="mobile-menu-panel"
@@ -244,18 +257,22 @@
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                             Galeri
                         </a>
+                        <a href="{{ route('public.proyek') }}" class="mobile-accordion-item {{ request()->routeIs('public.proyek*') ? 'active' : '' }} flex items-center gap-2">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                            Proyek Showcase
+                        </a>
                     </div>
                 </div>
 
                 <a href="{{ route('public.kontak') }}" class="mobile-nav-link {{ request()->routeIs('public.kontak') ? 'active' : '' }}">Kontak</a>
 
-                <div class="h-px bg-gray-100 my-2 mx-1"></div>
+                <div class="h-px bg-white/20 my-2 mx-1"></div>
 
                 <div class="flex gap-2 flex-wrap px-1 pb-1">
                     @auth
-                        <a href="{{ route('admin.dashboard') }}" class="btn-secondary flex-1 text-center !text-sm">Dashboard</a>
+                        <a href="{{ route('admin.dashboard') }}" class="flex-1 text-center py-2 px-4 rounded-lg text-sm font-medium text-white bg-white/15 hover:bg-white/25 border border-white/30 transition-colors">Dashboard</a>
                     @else
-                        <a href="{{ route('login') }}" class="btn-secondary flex-1 text-center !text-sm">Login</a>
+                        <a href="{{ route('login') }}" class="flex-1 text-center py-2 px-4 rounded-lg text-sm font-medium text-white bg-white/15 hover:bg-white/25 border border-white/30 transition-colors">Login</a>
                        
                     @endauth
                 </div>
@@ -264,70 +281,147 @@
     </nav>
 
     {{-- MAIN CONTENT --}}
-    <main class="flex-grow pt-[68px]">
+    <main class="flex-grow {{ request()->routeIs('home') ? '' : 'pt-[68px]' }}">
         @yield('content')
     </main>
 
     {{-- ============================================================
          FOOTER
     ============================================================ --}}
-    <footer class="bg-white border-t border-gray-200 py-16 mt-20">
+    @php
+        $footerOrgName   = \App\Models\Setting::get('org_name', 'UKM-IT Cyber Open Source');
+        $footerOrgLogo   = \App\Models\Setting::get('org_logo');
+        $footerOrgDesc   = \App\Models\Setting::get('org_description', 'Unit Kegiatan Mahasiswa Ilmu Teknologi & Coding Student');
+        $footerInstagram = \App\Models\Setting::get('social_instagram') ?: \App\Models\Setting::get('instagram_link', 'https://instagram.com/cyberopensource');
+        $footerGithub    = \App\Models\Setting::get('social_github') ?: 'https://github.com/ukmitcos';
+        $footerDiscord   = \App\Models\Setting::get('social_discord') ?: 'https://discord.gg/ukmitcos';
+        $footerYoutube   = \App\Models\Setting::get('social_youtube') ?: 'https://youtube.com/@ukmitcos';
+        $footerEmail     = \App\Models\Setting::get('social_email') ?: \App\Models\Setting::get('email_contact', 'ukmcosunitama@gmail.com');
+        $footerAddress   = \App\Models\Setting::get('address', 'Universitas Teknologi Akba Makassar (UNITAMA), Jl. Perintis Kemerdekaan, Tamalanrea, Makassar');
+    @endphp
+
+    <footer class="site-footer" role="contentinfo">
         <div class="section-container">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
-                {{-- Brand + Desc --}}
-                <div class="lg:col-span-2">
-                    <a href="{{ route('home') }}" class="flex items-center gap-3 no-underline mb-4">
-                        @if($orgLogo)
-                            <img src="{{ asset('images/' . $orgLogo) }}" alt="{{ $orgName }}" class="h-8 object-contain">
-                        @else
-                            <img src="{{ asset('images/logo.png') }}" alt="Logo COS" class="h-8 object-contain">
-                        @endif
-                        <span class="font-bold text-gray-900">{{ $orgName }}</span>
+            <div class="footer-grid">
+
+                {{-- KOLOM 1: IDENTITAS ORGANISASI --}}
+                <div class="footer-col footer-col-identity">
+                    {{-- A. Logo dan Nama --}}
+                    <a href="{{ route('home') }}" class="footer-brand" aria-label="Beranda {{ $footerOrgName }}">
+                        <div class="footer-logo-wrap">
+                            @if($footerOrgLogo)
+                                <img src="{{ asset('images/' . $footerOrgLogo) }}" alt="Logo {{ $footerOrgName }}" class="footer-logo-img" />
+                            @else
+                                <img src="{{ asset('images/logo.png') }}" alt="Logo COS" class="footer-logo-img" onerror="this.onerror=null;this.src='{{ asset('logo-cos.png') }}';" />
+                            @endif
+                        </div>
+                        <span class="footer-brand-name">{{ $footerOrgName }}</span>
                     </a>
-                    <p class="text-gray-500 text-sm leading-relaxed max-w-sm mb-6">
-                        {{ \App\Models\Setting::get('org_description', 'Wadah mahasiswa untuk belajar, berkembang, dan berkolaborasi dalam bidang teknologi informasi dan open source.') }}
+
+                    {{-- B. Deskripsi --}}
+                    <p class="footer-desc">
+                        {{ $footerOrgDesc }}
                     </p>
-                    <div class="flex gap-3">
-                        @if($instagram)
-                        <a href="{{ $instagram }}" target="_blank" rel="noopener" class="w-10 h-10 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:text-secondary-blue hover:border-secondary-blue hover:bg-secondary-blue/5 transition-all">
-                            <x-lucide-instagram class="w-5 h-5" />
+
+                    {{-- C. Social Media (GitHub, Instagram, Discord, YouTube) --}}
+                    <div class="footer-social-list" aria-label="Media Sosial Resmi">
+                        {{-- GitHub --}}
+                        <a href="{{ $footerGithub }}" target="_blank" rel="noopener noreferrer" class="footer-social-btn" aria-label="Kunjungi GitHub Resmi UKM-IT COS">
+                            <x-lucide-github class="w-4 h-4" />
                         </a>
-                        @endif
-                        @if($github)
-                        <a href="{{ $github }}" target="_blank" rel="noopener" class="w-10 h-10 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:text-gray-900 hover:border-gray-900 hover:bg-gray-50 transition-all">
-                            <x-lucide-github class="w-5 h-5" />
+
+                        {{-- Instagram --}}
+                        <a href="{{ $footerInstagram }}" target="_blank" rel="noopener noreferrer" class="footer-social-btn" aria-label="Kunjungi Instagram Resmi UKM-IT COS">
+                            <x-lucide-instagram class="w-4 h-4" />
                         </a>
-                        @endif
-                        @if($email)
-                        <a href="mailto:{{ $email }}" class="w-10 h-10 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:text-red-500 hover:border-red-500 hover:bg-red-50 transition-all">
-                            <x-lucide-mail class="w-5 h-5" />
+
+                        {{-- Discord --}}
+                        <a href="{{ $footerDiscord }}" target="_blank" rel="noopener noreferrer" class="footer-social-btn" aria-label="Gabung Server Discord Komunitas UKM-IT COS">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.894.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+                            </svg>
                         </a>
-                        @endif
+
+                        {{-- YouTube --}}
+                        <a href="{{ $footerYoutube }}" target="_blank" rel="noopener noreferrer" class="footer-social-btn" aria-label="Kunjungi Channel YouTube Resmi UKM-IT COS">
+                            <x-lucide-youtube class="w-4 h-4" />
+                        </a>
+                    </div>
+
+                    {{-- D. Informasi Kontak --}}
+                    <div class="footer-contact-list">
+                        {{-- Email --}}
+                        <a href="mailto:{{ $footerEmail }}" class="footer-contact-item" aria-label="Kirim email ke sekretariat">
+                            <span class="footer-contact-icon">
+                                <x-lucide-mail class="w-4 h-4" />
+                            </span>
+                            <span class="footer-contact-text">{{ $footerEmail }}</span>
+                        </a>
+
+                        {{-- Lokasi / Alamat --}}
+                        <a href="https://maps.google.com/?q=Universitas+Teknologi+Akba+Makassar" target="_blank" rel="noopener noreferrer" class="footer-contact-item" aria-label="Lokasi Sekretariat di Google Maps">
+                            <span class="footer-contact-icon">
+                                <x-lucide-map-pin class="w-4 h-4" />
+                            </span>
+                            <span class="footer-contact-text">{{ $footerAddress }}</span>
+                        </a>
                     </div>
                 </div>
 
-                {{-- Nav Links --}}
-                <div>
-                    <h4 class="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-4">Navigasi</h4>
-                    <ul class="space-y-3">
-                        @foreach([['label'=>'Tentang','href'=>route('public.tentang')],['label'=>'Organisasi','href'=>route('public.organisasi')],['label'=>'Divisi','href'=>route('public.divisi')],['label'=>'Kegiatan','href'=>route('public.kegiatan')],['label'=>'Berita','href'=>route('public.berita')],['label'=>'Galeri','href'=>route('public.galeri')],['label'=>'Kontak','href'=>route('public.kontak')]] as $fl)
-                        <li><a href="{{ $fl['href'] }}" class="text-gray-500 hover:text-secondary-blue text-sm transition-colors">{{ $fl['label'] }}</a></li>
-                        @endforeach
-                    </ul>
+                {{-- KOLOM 2: TENTANG KAMI --}}
+                <div class="footer-col footer-col-about">
+                    <h4 class="footer-heading">TENTANG KAMI</h4>
+                    <nav aria-label="Navigasi Tentang Kami">
+                        <ul class="footer-nav-list">
+                            <li><a href="{{ route('public.tentang') }}" class="footer-nav-link">Tentang</a></li>
+                            <li><a href="{{ route('public.organisasi') }}" class="footer-nav-link">Organisasi</a></li>
+                            <li><a href="{{ route('public.divisi') }}" class="footer-nav-link">Divisi</a></li>
+                            <li><a href="{{ route('public.kontak') }}" class="footer-nav-link">Kontak</a></li>
+                        </ul>
+                    </nav>
                 </div>
 
-                {{-- Gabung --}}
-                <div>
-                    <h4 class="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-4">Bergabung</h4>
-                    <p class="text-gray-500 text-sm mb-4">Tertarik bergabung bersama kami?</p>
-                    <a href="{{ route('register') }}" class="btn-primary !py-2">Daftar Sekarang</a>
+                {{-- KOLOM 3: KONTEN --}}
+                <div class="footer-col footer-col-content">
+                    <h4 class="footer-heading">KONTEN</h4>
+                    <nav aria-label="Navigasi Konten">
+                        <ul class="footer-nav-list">
+                            <li><a href="{{ route('public.kegiatan') }}" class="footer-nav-link">Kegiatan</a></li>
+                            <li><a href="{{ route('public.berita') }}" class="footer-nav-link">Berita</a></li>
+                            <li><a href="{{ route('public.galeri') }}" class="footer-nav-link">Galeri</a></li>
+                            <li><a href="{{ route('public.proyek') }}" class="footer-nav-link">Proyek</a></li>
+                        </ul>
+                    </nav>
                 </div>
+
+                {{-- KOLOM 4: BERGABUNG --}}
+                <div class="footer-col footer-col-join">
+                    <h4 class="footer-heading">BERGABUNG</h4>
+                    <div class="footer-join-title">Tertarik bergabung bersama kami?</div>
+                    <p class="footer-join-desc">Pendaftaran dibuka setiap semester.</p>
+
+                    <div class="footer-join-actions">
+                        <a href="{{ route('register') }}" class="footer-btn-primary" aria-label="Daftar Menjadi Anggota UKM-IT COS">
+                            <span>Daftar sekarang</span>
+                        </a>
+                        <a href="{{ $footerGithub }}" target="_blank" rel="noopener noreferrer" class="footer-btn-secondary" aria-label="Lihat Repository Resmi UKM-IT COS di GitHub">
+                            <x-lucide-github class="w-4 h-4" />
+                            <span>Lihat di GitHub</span>
+                        </a>
+                    </div>
+                </div>
+
             </div>
 
-            {{-- Copyright --}}
-            <div class="pt-8 border-t border-gray-200 flex flex-col md:flex-row justify-between items-center gap-4">
-                <p class="text-gray-400 text-sm">&copy; {{ date('Y') }} {{ $orgName }}. All rights reserved.</p>
-                <p class="text-gray-400 text-sm">Open Your Mind For The Future With Open Source</p>
+            {{-- BOTTOM FOOTER --}}
+            <div class="footer-bottom">
+                <p class="footer-copyright">
+                    &copy; {{ date('Y') }} {{ $footerOrgName }}. All rights reserved.
+                </p>
+                <div class="footer-terminal" aria-label="Terminal command: git clone ukm-it">
+                    <span class="footer-terminal-prompt">$</span>
+                    <span class="footer-terminal-cmd">git clone ukm-it</span><span class="footer-terminal-cursor">_</span>
+                </div>
             </div>
         </div>
     </footer>
@@ -446,7 +540,7 @@
                     var slug = state.eventSlug || '';
                     var url = slug ? '{{ url("/kegiatan") }}/' + slug : '#';
                     var nameHtml = countdown.eventName ? '<span class="nep-name">' + countdown.eventName + '</span><span class="nep-sep" aria-hidden="true">·</span>' : '';
-                    navPreview.innerHTML = nameHtml + '<a href="' + url + '" class="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 transition-colors shadow-sm" style="text-decoration: none;"><span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 animate-pulse"></span><span class="font-semibold text-[10px] sm:text-xs tracking-wide">Kegiatan Sedang Berlangsung</span></a>';
+                    navPreview.innerHTML = nameHtml + '<a href="' + url + '" class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 transition-colors shadow-sm whitespace-nowrap" style="text-decoration: none;"><span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span><span class="font-semibold text-[10px] sm:text-xs tracking-wide"><span class="hidden sm:inline">Kegiatan </span>Berlangsung</span></a>';
                     navPreview.style.opacity = '1';
                     navPreview.style.pointerEvents = 'auto';
                 } else {
@@ -541,6 +635,17 @@
         @endif
 
     }());
+    </script>
+
+    {{-- BFCache instant restore safeguard --}}
+    <script>
+    window.addEventListener('pageshow', function () {
+        var wrap = document.querySelector('.page-transition-wrap');
+        if (wrap) {
+            wrap.classList.remove('page-leaving');
+            wrap.classList.add('page-loaded');
+        }
+    });
     </script>
 
     @stack('scripts')

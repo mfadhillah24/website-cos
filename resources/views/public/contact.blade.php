@@ -6,20 +6,19 @@
 @section('content')
 
 {{-- PAGE HEADER --}}
-<section class="bg-white border-b border-gray-200 py-12 md:py-20">
-    <div class="section-container">
-        <div class="max-w-3xl">
-            <span class="text-secondary-blue font-semibold tracking-wider uppercase text-sm mb-2 block">Hubungi Kami</span>
-            <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-6">Pusat Informasi & Bantuan</h1>
-            <p class="text-lg text-gray-600 leading-relaxed">
-                Punya pertanyaan tentang UKM-IT COS? Ingin berkolaborasi? Jangan ragu untuk mengirimkan pesan kepada kami melalui form di bawah ini.
-            </p>
-        </div>
-    </div>
-</section>
+<x-cos-page-header
+    eyebrow="Hubungi Kami"
+    titleNavy="Pusat Informasi"
+    titleBlue="& Bantuan"
+    description="Punya pertanyaan tentang UKM-IT COS? Ingin berkolaborasi? Jangan ragu untuk mengirimkan pesan kepada kami melalui form di bawah ini."
+    shapeVariant="contact"
+/>
 
-<section class="section-spacing">
-    <div class="section-container">
+<section class="section-spacing relative overflow-hidden">
+    {{-- Abstract Geometric Background Shapes --}}
+    <x-cos-shapes variant="contact" />
+
+    <div class="section-container relative z-10">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
             
             {{-- FORM SECTION --}}
@@ -39,33 +38,31 @@
 
                     <form action="{{ route('public.kontak.store') }}" method="POST" class="space-y-6">
                         @csrf
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="cos-form-grid">
                             <div>
-                                <label for="name" class="ui-label">Nama Lengkap</label>
-                                <input type="text" name="name" id="name" class="ui-input" placeholder="Masukkan nama Anda" value="{{ old('name') }}" required>
-                                @error('name') <p class="ui-error">{{ $message }}</p> @enderror
+                                <label for="name" class="form-label cos-form-label">Nama Lengkap <span class="cos-required">*</span></label>
+                                <input type="text" name="name" id="name" class="cos-form-input ui-input" placeholder="Masukkan nama Anda" value="{{ old('name') }}" required>
+                                @error('name') <p class="invalid-feedback cos-form-error">{{ $message }}</p> @enderror
                             </div>
                             <div>
-                                <label for="email" class="ui-label">Email / No. WA</label>
-                                <input type="text" name="email" id="email" class="ui-input" placeholder="contoh@email.com atau 0812..." value="{{ old('email') }}" required>
-                                @error('email') <p class="ui-error">{{ $message }}</p> @enderror
+                                <label for="email" class="form-label cos-form-label">Email / No. WA <span class="cos-required">*</span></label>
+                                <input type="text" name="email" id="email" class="cos-form-input ui-input" placeholder="contoh@email.com atau 0812..." value="{{ old('email') }}" required>
+                                @error('email') <p class="invalid-feedback cos-form-error">{{ $message }}</p> @enderror
                             </div>
-                        </div>
-                        
-                        <div>
-                            <label for="subject" class="ui-label">Subjek Pesan</label>
-                            <input type="text" name="subject" id="subject" class="ui-input" placeholder="Topik atau alasan menghubungi kami" value="{{ old('subject') }}" required>
-                            @error('subject') <p class="ui-error">{{ $message }}</p> @enderror
-                        </div>
-
-                        <div>
-                            <label for="message" class="ui-label">Isi Pesan</label>
-                            <textarea name="message" id="message" rows="5" class="ui-input resize-y" placeholder="Tuliskan pesan atau pertanyaan Anda di sini..." required>{{ old('message') }}</textarea>
-                            @error('message') <p class="ui-error">{{ $message }}</p> @enderror
+                            <div class="cos-col-span-full">
+                                <label for="subject" class="form-label cos-form-label">Subjek Pesan <span class="cos-required">*</span></label>
+                                <input type="text" name="subject" id="subject" class="cos-form-input ui-input" placeholder="Topik atau alasan menghubungi kami" value="{{ old('subject') }}" required>
+                                @error('subject') <p class="invalid-feedback cos-form-error">{{ $message }}</p> @enderror
+                            </div>
+                            <div class="cos-col-span-full">
+                                <label for="message" class="form-label cos-form-label">Isi Pesan <span class="cos-required">*</span></label>
+                                <textarea name="message" id="message" rows="5" class="cos-form-input ui-input" placeholder="Tuliskan pesan atau pertanyaan Anda di sini..." required>{{ old('message') }}</textarea>
+                                @error('message') <p class="invalid-feedback cos-form-error">{{ $message }}</p> @enderror
+                            </div>
                         </div>
 
                         <div class="pt-2">
-                            <button type="submit" class="btn-primary w-full md:w-auto px-8">
+                            <button type="submit" class="cos-btn cos-btn-primary w-full md:w-auto px-8">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                                 Kirim Pesan Sekarang
                             </button>

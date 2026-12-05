@@ -15,7 +15,7 @@
             <form method="POST" action="{{ route('admin.activities.store') }}" enctype="multipart/form-data">
                 @csrf
 
-                <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="grid-2" style="gap: 20px;">
                     <div class="form-group">
                         <label class="form-label" for="division_id">Divisi</label>
                         <select id="division_id" name="division_id" class="form-control {{ $errors->has('division_id') ? 'is-invalid' : '' }}">
@@ -66,7 +66,7 @@
                     @error('content')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
 
-                <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="grid-2" style="gap: 20px;">
                     <div class="form-group">
                         <label class="form-label" for="start_date">Tanggal Mulai</label>
                         <input id="start_date" type="date" name="start_date" value="{{ old('start_date') }}"
@@ -113,7 +113,7 @@
                     @error('status')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
 
-                <div class="flex gap-3" style="margin-top:32px;">
+                <div style="display:flex; gap:12px; margin-top:32px; flex-wrap:wrap;">
                     <button type="submit" class="btn btn-primary">Simpan Kegiatan</button>
                     <a href="{{ route('admin.activities.index') }}" class="btn btn-secondary">Batal</a>
                 </div>

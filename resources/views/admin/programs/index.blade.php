@@ -21,8 +21,8 @@
         @endcan
     </div>
 
-    <div class="table-wrap">
-        <table>
+    <div class="desktop-table-view table-wrap">
+        <table class="table">
             <thead>
                 <tr>
                     <th>Program Kerja</th>
@@ -85,6 +85,65 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    {{-- Mobile Card Layout --}}
+    <div class="mobile-card-list">
+        @forelse ($programs as $program)
+            @php
+                $statusColors = [
+                    'planning'    => 'badge-gray',
+                    'on_progress' => 'badge-blue',
+                    'completed'   => 'badge-green',
+                    'cancelled'   => 'badge-red',
+                ];
+                $statusLabels = [
+                    'planning'    => 'Perencanaan',
+                    'on_progress' => 'Berjalan',
+                    'completed'   => 'Selesai',
+                    'cancelled'   => 'Dibatalkan',
+                ];
+            @endphp
+            <div class="mobile-data-card">
+                <div class="mobile-card-header">
+                    <div>
+                        <div class="mobile-card-title">{{ $program->title }}</div>
+                        <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">{{ $program->division->name ?? 'Divisi Umum' }}</div>
+                    </div>
+                    <div>
+                        <span class="badge {{ $statusColors[$program->status] ?? 'badge-gray' }}">
+                            {{ $statusLabels[$program->status] ?? $program->status }}
+                        </span>
+                    </div>
+                </div>
+                <div class="mobile-card-body">
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Penanggung Jawab</span>
+                        <span class="mobile-card-value">{{ $program->pic->name ?? '-' }}</span>
+                    </div>
+                    @if($program->description)
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Deskripsi</span>
+                        <span class="mobile-card-value">{{ Str::limit($program->description, 80, '...') }}</span>
+                    </div>
+                    @endif
+                </div>
+                <div class="mobile-card-actions">
+                    <a href="{{ route('admin.programs.show', $program) }}" class="btn btn-secondary btn-sm" style="flex:1;justify-content:center;">Detail</a>
+                    @can('manage_programs')
+                    <a href="{{ route('admin.programs.edit', $program) }}" class="btn btn-secondary btn-sm" style="flex:1;justify-content:center;">Edit</a>
+                    <form method="POST" action="{{ route('admin.programs.destroy', $program) }}" style="display:inline-flex;">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Hapus program kerja ini?')">Hapus</button>
+                    </form>
+                    @endcan
+                </div>
+            </div>
+        @empty
+            <div class="mobile-card-empty">
+                Belum ada program kerja.
+            </div>
+        @endforelse
     </div>
 </div>
 @endsection

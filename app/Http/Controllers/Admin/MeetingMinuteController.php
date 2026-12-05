@@ -51,7 +51,7 @@ class MeetingMinuteController extends Controller
             'decisions'           => 'nullable|string',
             'follow_up'           => 'nullable|string',
             'follow_up_deadline'  => 'nullable|date',
-            'attachment'          => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:5120',
+            'attachment'          => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:20480',
         ]);
 
         $validated['created_by'] = Auth::id();
@@ -98,7 +98,7 @@ class MeetingMinuteController extends Controller
             'decisions'          => 'nullable|string',
             'follow_up'          => 'nullable|string',
             'follow_up_deadline' => 'nullable|date',
-            'attachment'         => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:5120',
+            'attachment'         => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:20480',
         ]);
 
         if ($request->hasFile('attachment')) {

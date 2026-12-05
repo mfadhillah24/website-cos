@@ -27,7 +27,7 @@ class StoreMemberRequest extends FormRequest
             'linkedin'   => ['nullable', 'string', 'max:255'],
             'github'     => ['nullable', 'string', 'max:255'],
             'is_founder' => ['nullable', 'boolean'],
-            'photo'      => ['nullable', 'image', 'max:2048'],
+            'photo'      => ['nullable', 'image', 'max:10240'],
         ];
     }
 }

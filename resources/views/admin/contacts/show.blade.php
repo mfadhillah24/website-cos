@@ -7,7 +7,7 @@
 @section('content')
 <div style="max-width: 800px;">
     <div class="card">
-        <div class="card-header">
+        <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <h2 class="card-title">Pesan dari {{ $contact->name }}</h2>
             <a href="{{ route('admin.contacts.index') }}" class="btn btn-secondary btn-sm">Kembali</a>
         </div>
@@ -15,13 +15,13 @@
             <div style="margin-bottom: 24px;">
                 <div style="font-size: 0.875rem; color: #64748b; margin-bottom: 4px;">Informasi Pengirim</div>
                 <div style="padding: 16px; background-color: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
-                    <div style="display: grid; grid-template-columns: 120px 1fr; gap: 8px; margin-bottom: 8px;">
-                        <span style="font-weight: 500; color: #475569;">Nama</span>
-                        <span>{{ $contact->name }}</span>
+                    <div style="display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 8px;">
+                        <span style="font-weight: 500; color: #475569; min-width: 120px;">Nama</span>
+                        <span style="word-break: break-word;">{{ $contact->name }}</span>
                     </div>
-                    <div style="display: grid; grid-template-columns: 120px 1fr; gap: 8px; margin-bottom: 8px;">
-                        <span style="font-weight: 500; color: #475569;">Kontak (Email/WA)</span>
-                        <span>
+                    <div style="display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 8px;">
+                        <span style="font-weight: 500; color: #475569; min-width: 120px;">Kontak (Email/WA)</span>
+                        <span style="word-break: break-all;">
                             @if(str_contains($contact->email, '@'))
                                 <a href="mailto:{{ $contact->email }}" style="color: #2563eb; text-decoration: none;">{{ $contact->email }}</a>
                             @else
@@ -38,8 +38,8 @@
                             @endif
                         </span>
                     </div>
-                    <div style="display: grid; grid-template-columns: 120px 1fr; gap: 8px;">
-                        <span style="font-weight: 500; color: #475569;">Waktu Kirim</span>
+                    <div style="display: flex; flex-wrap: wrap; gap: 4px 12px;">
+                        <span style="font-weight: 500; color: #475569; min-width: 120px;">Waktu Kirim</span>
                         <span>{{ $contact->created_at->format('d F Y, H:i') }}</span>
                     </div>
                 </div>

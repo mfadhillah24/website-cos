@@ -127,7 +127,7 @@ class IncomingLetterController extends Controller
             'destination'   => 'nullable|string|max:200',
             'summary'       => 'nullable|string',
             'notes'         => 'nullable|string',
-            'file'          => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:5120',
+            'file'          => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:20480',
         ]);
 
         $validated['type']       = 'incoming';
@@ -192,7 +192,7 @@ class IncomingLetterController extends Controller
             'summary'       => 'nullable|string',
             'status'        => 'required|in:baru,diproses,didisposisikan,selesai,diarsipkan',
             'notes'         => 'nullable|string',
-            'file'          => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:5120',
+            'file'          => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:20480',
         ]);
 
         if ($request->hasFile('file')) {

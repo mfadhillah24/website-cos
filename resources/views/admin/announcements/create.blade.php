@@ -29,7 +29,7 @@
                     @error('content')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
 
-                <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="grid-2" style="gap: 20px;">
                     <div class="form-group">
                         <label class="form-label" for="starts_at">Mulai Tayang (Opsional)</label>
                         <input id="starts_at" type="datetime-local" name="starts_at" value="{{ old('starts_at') }}"
@@ -50,7 +50,7 @@
                     <label for="is_active" style="margin:0; cursor:pointer;">Status Aktif (Tampilkan)</label>
                 </div>
 
-                <div class="flex gap-3" style="margin-top:32px;">
+                <div style="display:flex; gap:12px; margin-top:32px; flex-wrap:wrap;">
                     <button type="submit" class="btn btn-primary">Simpan Pengumuman</button>
                     <a href="{{ route('admin.announcements.index') }}" class="btn btn-secondary">Batal</a>
                 </div>

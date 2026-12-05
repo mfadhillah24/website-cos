@@ -96,7 +96,7 @@
             <div class="mb-6 p-4 border border-dashed border-gray-300 rounded-lg">
                 <label class="form-label">Ganti File Dokumen (Opsional)</label>
                 <input type="file" name="file" class="form-control @error('file') is-invalid @enderror" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png">
-                <div class="form-text mt-1 text-xs text-gray-500">Kosongkan jika tidak ingin mengubah file. Format didukung: PDF, DOC/X, XLS/X, PPT/X, JPG, PNG. Maksimal 10MB.</div>
+                <div class="form-text mt-1 text-xs text-gray-500">Kosongkan jika tidak ingin mengubah file. Format didukung: PDF, DOC/X, XLS/X, PPT/X, JPG, PNG. Maksimal 50MB.</div>
                 @error('file')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 
                 <div class="mt-3 text-sm text-gray-600">

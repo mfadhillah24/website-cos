@@ -34,8 +34,8 @@
         </div>
     </div>
 
-    <div class="table-wrap">
-        <table>
+    <div class="desktop-table-view table-wrap">
+        <table class="table">
             <thead>
                 <tr>
                     <th>Waktu</th>
@@ -82,6 +82,51 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    {{-- Mobile Card Layout --}}
+    <div class="mobile-card-list">
+        @forelse ($histories as $history)
+            <div class="mobile-data-card">
+                <div class="mobile-card-header">
+                    <div>
+                        <div class="mobile-card-title">{{ $history->member->name ?? 'Anggota Tidak Ditemukan' }}</div>
+                        <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">
+                            Angkatan {{ $history->member->angkatan ?? '-' }} &bull; {{ $history->created_at->format('d M Y H:i') }}
+                        </div>
+                    </div>
+                    <div>
+                        <span class="badge badge-blue">{{ $history->toStatus->name }}</span>
+                    </div>
+                </div>
+                <div class="mobile-card-body">
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Status Awal</span>
+                        <span class="mobile-card-value">
+                            @if ($history->fromStatus)
+                                <span class="badge badge-gray">{{ $history->fromStatus->name }}</span>
+                            @else
+                                <span style="color:var(--text-secondary);font-size:12px;">— (Status Awal)</span>
+                            @endif
+                        </span>
+                    </div>
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Diubah Oleh</span>
+                        <span class="mobile-card-value">{{ $history->changer->name ?? 'Sistem' }}</span>
+                    </div>
+                    @if($history->notes)
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Catatan</span>
+                        <span class="mobile-card-value">{{ $history->notes }}</span>
+                    </div>
+                    @endif
+                </div>
+            </div>
+        @empty
+            <div class="mobile-card-empty">
+                Belum ada riwayat perubahan status.
+            </div>
+        @endforelse
     </div>
 
     @if ($histories->hasPages())

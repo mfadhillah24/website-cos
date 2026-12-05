@@ -8,18 +8,23 @@
 {{-- ============================================================
      PAGE HEADER
      ============================================================ --}}
-<section class="about-hero bg-white border-b border-gray-200">
+<section class="about-hero bg-white border-b border-gray-200 relative overflow-hidden">
+    {{-- Abstract Geometric Background Shapes --}}
+    <x-cos-shapes variant="about" />
 
-    <div class="section-container">
+    <div class="section-container relative z-10">
 
         <div class="reveal fade-up max-w-3xl">
 
-            <span class="about-eyebrow text-secondary-blue">
-                Profil Organisasi
-            </span>
+            <div class="flex items-center gap-2.5 mb-3">
+                <span class="inline-block w-6 h-[2.5px] bg-[#2563EB] rounded-full" aria-hidden="true"></span>
+                <span class="text-xs font-bold tracking-wider uppercase text-[#2563EB] font-sans">
+                    Profil Organisasi
+                </span>
+            </div>
 
             <h1 class="about-title">
-                Tentang UKM-IT COS
+                Tentang <span class="text-[#2563EB]">UKM-IT COS</span>
             </h1>
 
             <p class="about-description">
@@ -38,9 +43,11 @@
 {{-- ============================================================
      PROFIL / VISI / MISI / SEJARAH
      ============================================================ --}}
-<section class="about-overview-section">
+<section class="about-overview-section relative overflow-hidden">
+    {{-- Abstract Geometric Background Shapes --}}
+    <x-cos-shapes variant="content" />
 
-    <div class="section-container">
+    <div class="section-container relative z-10">
 
         <div class="about-content-grid">
 
@@ -214,21 +221,26 @@
 {{-- ============================================================
      FILOSOFI LOGO
      ============================================================ --}}
-<section class="philosophy-section">
+<section class="philosophy-section relative overflow-hidden">
+    {{-- Abstract Geometric Background Shapes --}}
+    <x-cos-shapes variant="about" />
 
-    <div class="section-container">
+    <div class="section-container relative z-10">
 
         {{-- ====================================================
              HEADER FILOSOFI
              ==================================================== --}}
         <div class="reveal fade-up philosophy-header">
 
-            <span class="philosophy-eyebrow">
-                Identitas & Filosofi
-            </span>
+            <div class="flex items-center justify-center gap-2.5 mb-3">
+                <span class="inline-block w-6 h-[2.5px] bg-[#2563EB] rounded-full" aria-hidden="true"></span>
+                <span class="text-xs font-bold tracking-wider uppercase text-[#2563EB] font-sans">
+                    Identitas & Filosofi
+                </span>
+            </div>
 
             <h2 class="philosophy-heading">
-                Filosofi Logo
+                Filosofi <span class="text-[#2563EB]">Logo COS</span>
             </h2>
 
             <p class="philosophy-description">
@@ -776,7 +788,7 @@
 
                         <h4>
                             S
-                        </h4>
+                        </h4> 
 
                         <p>
                             Berasal dari bentuk bibir seekor penguin
@@ -844,14 +856,15 @@
 .about-title {
     margin: 0 0 1.15rem;
 
-    color: #111827;
+    color: #102A56;
+    font-family: 'DM Serif Display', 'Playfair Display', Georgia, serif;
 
     font-size: clamp(2.2rem, 4vw, 3.4rem);
-    line-height: 1.05;
+    line-height: 1.1;
 
-    font-weight: 800;
+    font-weight: 700;
 
-    letter-spacing: -.035em;
+    letter-spacing: -.02em;
 }
 
 .about-description {
@@ -1234,13 +1247,14 @@
 .philosophy-heading {
     margin: 0 0 1rem;
 
-    color: #111827;
+    color: #102A56;
+    font-family: 'DM Serif Display', 'Playfair Display', Georgia, serif;
 
     font-size: clamp(2rem, 4vw, 3rem);
 
     line-height: 1.1;
 
-    font-weight: 800;
+    font-weight: 700;
 
     letter-spacing: -.035em;
 }
@@ -2338,17 +2352,8 @@
    di atas navbar.
    ============================================================ */
 
-header {
-    z-index: 1000 !important;
-
-    /* Navbar tetap solid/opaque ketika konten filosofi berada
-       tepat di bawah atau melewati area navbar saat scroll. */
-    background-color: #071a52 !important;
-    opacity: 1 !important;
-}
-
-nav {
-    z-index: 1000 !important;
+.pub-navbar {
+    z-index: 100 !important;
 }
 
 
@@ -2424,28 +2429,7 @@ nav {
     mix-blend-mode: normal !important;
 }
 
-/* Navbar benar-benar solid dan selalu memotong konten di bawahnya */
-header {
-    position: sticky !important;
-    top: 0 !important;
-    z-index: 10000 !important;
-    background: #071a52 !important;
-    opacity: 1 !important;
-    isolation: isolate !important;
-}
 
-header::before,
-header::after {
-    opacity: 1 !important;
-}
-
-nav {
-    position: sticky !important;
-    top: 0 !important;
-    z-index: 10001 !important;
-    background: #071a52 !important;
-    opacity: 1 !important;
-}
 
 /* ============================================================
    MOBILE TIMELINE COLORS FALLBACK

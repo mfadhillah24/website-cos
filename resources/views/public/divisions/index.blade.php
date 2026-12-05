@@ -6,20 +6,19 @@
 @section('content')
 
 {{-- PAGE HEADER --}}
-<section class="bg-white border-b border-gray-200 py-12 md:py-20">
-    <div class="section-container">
-        <div class="max-w-3xl">
-            <span class="text-secondary-blue font-semibold tracking-wider uppercase text-sm mb-2 block">Struktur</span>
-            <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-6">Divisi UKM-IT COS</h1>
-            <p class="text-lg text-gray-600 leading-relaxed">
-                Menjadi wadah pengembangan minat dan bakat anggota melalui berbagai divisi yang berfokus pada bidang teknologi informasi yang berbeda-beda.
-            </p>
-        </div>
-    </div>
-</section>
+<x-cos-page-header
+    eyebrow="Struktur Organisasi"
+    titleNavy="Divisi Bidang"
+    titleBlue="UKM-IT COS"
+    description="Menjadi wadah pengembangan minat dan bakat anggota melalui berbagai divisi yang berfokus pada bidang teknologi informasi yang berbeda-beda."
+    shapeVariant="division"
+/>
 
-<section class="section-spacing">
-    <div class="section-container">
+<section class="section-spacing relative overflow-hidden">
+    {{-- Abstract Geometric Background Shapes --}}
+    <x-cos-shapes variant="division" />
+
+    <div class="section-container relative z-10">
         
         @if($divisions->count() > 0)
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

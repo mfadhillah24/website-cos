@@ -28,42 +28,44 @@
                 </div>
             </div>
             <div class="card-body">
-                <table class="table-auto w-full text-left border-collapse">
-                    <tbody>
-                        <tr class="border-b border-gray-100">
-                            <th class="py-3 text-muted w-1/3">Nama Dokumen</th>
-                            <td class="py-3 font-semibold text-lg">{{ $archive->name }}</td>
-                        </tr>
-                        <tr class="border-b border-gray-100">
-                            <th class="py-3 text-muted">Nomor Dokumen</th>
-                            <td class="py-3">{{ $archive->document_number ?: '-' }}</td>
-                        </tr>
-                        <tr class="border-b border-gray-100">
-                            <th class="py-3 text-muted">Tanggal Dokumen</th>
-                            <td class="py-3">{{ $archive->document_date ? $archive->document_date->format('d F Y') : '-' }}</td>
-                        </tr>
-                        <tr class="border-b border-gray-100">
-                            <th class="py-3 text-muted">Kategori</th>
-                            <td class="py-3"><span class="badge badge-gray">{{ $archive->category }}</span></td>
-                        </tr>
-                        <tr class="border-b border-gray-100">
-                            <th class="py-3 text-muted">Visibilitas</th>
-                            <td class="py-3">
-                                @if($archive->visibility == 'public')
-                                    <span class="badge badge-blue">Public (Terbuka)</span>
-                                @elseif($archive->visibility == 'internal')
-                                    <span class="badge badge-yellow">Internal (Semua Pengurus)</span>
-                                @else
-                                    <span class="badge badge-red">Restricted (Hanya Admin & Inti)</span>
-                                @endif
-                            </td>
-                        </tr>
-                        <tr>
-                            <th class="py-3 text-muted align-top">Deskripsi</th>
-                            <td class="py-3 whitespace-pre-wrap">{{ $archive->description ?: '-' }}</td>
-                        </tr>
-                    </tbody>
-                </table>
+                <div class="table-wrap">
+                    <table class="table-auto w-full text-left border-collapse" style="min-width: 0;">
+                        <tbody>
+                            <tr class="border-b border-gray-100">
+                                <th class="py-3 text-muted" style="width: 35%; min-width: 130px;">Nama Dokumen</th>
+                                <td class="py-3 font-semibold text-lg" style="word-break: break-word;">{{ $archive->name }}</td>
+                            </tr>
+                            <tr class="border-b border-gray-100">
+                                <th class="py-3 text-muted">Nomor Dokumen</th>
+                                <td class="py-3" style="word-break: break-word;">{{ $archive->document_number ?: '-' }}</td>
+                            </tr>
+                            <tr class="border-b border-gray-100">
+                                <th class="py-3 text-muted">Tanggal Dokumen</th>
+                                <td class="py-3">{{ $archive->document_date ? $archive->document_date->format('d F Y') : '-' }}</td>
+                            </tr>
+                            <tr class="border-b border-gray-100">
+                                <th class="py-3 text-muted">Kategori</th>
+                                <td class="py-3"><span class="badge badge-gray">{{ $archive->category }}</span></td>
+                            </tr>
+                            <tr class="border-b border-gray-100">
+                                <th class="py-3 text-muted">Visibilitas</th>
+                                <td class="py-3">
+                                    @if($archive->visibility == 'public')
+                                        <span class="badge badge-blue">Public (Terbuka)</span>
+                                    @elseif($archive->visibility == 'internal')
+                                        <span class="badge badge-yellow">Internal (Semua Pengurus)</span>
+                                    @else
+                                        <span class="badge badge-red">Restricted (Hanya Admin & Inti)</span>
+                                    @endif
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="py-3 text-muted align-top">Deskripsi</th>
+                                <td class="py-3 whitespace-pre-wrap" style="word-break: break-word;">{{ $archive->description ?: '-' }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
@@ -72,35 +74,37 @@
                 <h3 class="font-bold text-lg">Relasi Sistem</h3>
             </div>
             <div class="card-body">
-                <table class="table-auto w-full text-left border-collapse">
-                    <tbody>
-                        <tr class="border-b border-gray-100">
-                            <th class="py-3 text-muted w-1/3">Periode Kepengurusan</th>
-                            <td class="py-3">
-                                @if($archive->period)
-                                    <span class="font-medium">{{ $archive->period->name }}</span>
-                                    @if($archive->period->is_active)
-                                        <span class="badge badge-green ml-2">Aktif</span>
+                <div class="table-wrap">
+                    <table class="table-auto w-full text-left border-collapse" style="min-width: 0;">
+                        <tbody>
+                            <tr class="border-b border-gray-100">
+                                <th class="py-3 text-muted" style="width: 35%; min-width: 130px;">Periode Kepengurusan</th>
+                                <td class="py-3">
+                                    @if($archive->period)
+                                        <span class="font-medium">{{ $archive->period->name }}</span>
+                                        @if($archive->period->is_active)
+                                            <span class="badge badge-green ml-2">Aktif</span>
+                                        @else
+                                            <span class="badge badge-gray ml-2">Ditutup</span>
+                                        @endif
                                     @else
-                                        <span class="badge badge-gray ml-2">Ditutup</span>
+                                        -
                                     @endif
-                                @else
-                                    -
-                                @endif
-                            </td>
-                        </tr>
-                        <tr>
-                            <th class="py-3 text-muted">Kegiatan Terkait</th>
-                            <td class="py-3">
-                                @if($archive->activity)
-                                    <a href="#" class="text-blue-600 hover:underline font-medium">{{ $archive->activity->title }}</a>
-                                @else
-                                    -
-                                @endif
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="py-3 text-muted">Kegiatan Terkait</th>
+                                <td class="py-3">
+                                    @if($archive->activity)
+                                        <a href="#" class="text-blue-600 hover:underline font-medium">{{ $archive->activity->title }}</a>
+                                    @else
+                                        -
+                                    @endif
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>

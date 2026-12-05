@@ -26,8 +26,8 @@
     <div class="card-header">
         <h2 class="card-title">Daftar Laporan Disetujui</h2>
     </div>
-    <div class="table-wrap">
-        <table>
+    <div class="desktop-table-view table-wrap">
+        <table class="table">
             <thead>
                 <tr>
                     <th>Judul Laporan</th>
@@ -61,6 +61,44 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    {{-- Mobile Card Layout --}}
+    <div class="mobile-card-list">
+        @forelse ($reports as $report)
+            <div class="mobile-data-card">
+                <div class="mobile-card-header">
+                    <div>
+                        <div class="mobile-card-title">{{ $report->title }}</div>
+                        <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">{{ $report->division->name }}</div>
+                    </div>
+                    <div>
+                        <span class="badge badge-green">Disetujui</span>
+                    </div>
+                </div>
+                <div class="mobile-card-body">
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Periode</span>
+                        <span class="mobile-card-value">{{ $report->period->name ?? '-' }}</span>
+                    </div>
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Pembuat</span>
+                        <span class="mobile-card-value">{{ $report->author->name }}</span>
+                    </div>
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Disetujui Pada</span>
+                        <span class="mobile-card-value">{{ $report->approved_at ? $report->approved_at->format('d M Y') : '-' }}</span>
+                    </div>
+                </div>
+                <div class="mobile-card-actions">
+                    <a href="{{ route('admin.organization-reports.show', $report) }}" class="btn btn-secondary btn-sm" style="flex:1;justify-content:center;">Lihat</a>
+                </div>
+            </div>
+        @empty
+            <div class="mobile-card-empty">
+                Belum ada laporan yang disetujui.
+            </div>
+        @endforelse
     </div>
 </div>
 @endsection

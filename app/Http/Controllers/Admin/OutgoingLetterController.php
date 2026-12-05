@@ -67,7 +67,7 @@ class OutgoingLetterController extends Controller
             'summary'         => 'nullable|string',
             'status'          => 'nullable|in:draft,menunggu_persetujuan,disetujui,dikirim,diarsipkan',
             'notes'           => 'nullable|string',
-            'file'            => 'nullable|file|mimes:pdf,doc,docx|max:5120',
+            'file'            => 'nullable|file|mimes:pdf,doc,docx|max:20480',
         ]);
 
         $validated['type']       = 'outgoing';
@@ -113,7 +113,7 @@ class OutgoingLetterController extends Controller
             'summary'         => 'nullable|string',
             'status'          => 'required|in:draft,menunggu_persetujuan,disetujui,dikirim,diarsipkan',
             'notes'           => 'nullable|string',
-            'file'            => 'nullable|file|mimes:pdf,doc,docx|max:5120',
+            'file'            => 'nullable|file|mimes:pdf,doc,docx|max:20480',
         ]);
 
         if ($request->hasFile('file')) {

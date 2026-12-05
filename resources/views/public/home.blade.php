@@ -15,11 +15,21 @@
 <style>
     /* ── Hero Slideshow ── */
     #hero-section {
-        min-height: 90vh;
+        min-height: 100vh;
+        min-height: 100dvh;
+        height: 100vh;
+        height: 100dvh;
         display: flex;
         align-items: center;
         position: relative;
         overflow: hidden;
+    }
+    @media (max-width: 1023px) {
+        #hero-section {
+            height: auto;
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
     }
 
     /* Fallback gradient when no photos in heroheader folder */
@@ -38,16 +48,23 @@
     .hero-slide {
         position: absolute;
         inset: 0;
-        background-size: cover;
-        background-position: center center;
-        background-repeat: no-repeat;
+        width: 100%;
+        height: 100%;
         opacity: 0;
         transition: opacity 1.8s ease-in-out;
         z-index: 0;
         will-change: opacity;
+        overflow: hidden;
+    }
+    .hero-slide img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center center;
+        display: block;
     }
     .hero-slide.active {
-        opacity: 0.4;
+        opacity: 0.7; /* Atur transparansi foto di sini (0.0 sangat transparan / pudar s/d 1.0 terlihat penuh) */
     }
 
     /* Reduced motion: disable crossfade animation */
@@ -71,19 +88,23 @@
                 <div class="hero-slide {{ $index === 0 ? 'active' : '' }}"
                      style="background-image: url('{{ $photoUrl }}');"
                      data-src="{{ $photoUrl }}">
+                    <img src="{{ $photoUrl }}"
+                         alt="Hero COS"
+                         class="w-full h-full object-cover object-center pointer-events-none select-none">
                 </div>
             @endforeach
         </div>
 
+        {{-- ── z-[1]: Overlay putih / gradien (atur transparansi lapisan penutup foto di sini) ── --}}
         <div class="absolute inset-0 z-[1] pointer-events-none
-            bg-white/60
-            sm:bg-white/50
+            bg-white/40
+            sm:bg-white/30
             lg:bg-gradient-to-r
-            lg:from-white/80
-            lg:via-white/50
-            lg:to-white/20"
+            lg:from-white/75
+            lg:via-white/30
+            lg:to-transparent"
      aria-hidden="true">
-</div>
+        </div>
 
         {{-- ── z-[2]: Subtle bottom-fade for smooth section blending ── --}}
         <div class="absolute bottom-0 left-0 right-0 h-24 z-[2] pointer-events-none
@@ -92,10 +113,10 @@
         </div>
     @endif
 
+    {{-- Abstract Geometric Background Shapes --}}
+    <x-cos-shapes variant="hero" class="z-[3]" />
 
-
-
-    <div class="section-container relative z-10 w-full py-20 md:py-24 lg:py-28">
+    <div class="section-container relative z-10 w-full pt-24 pb-12 lg:pt-16 lg:pb-8">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 xl:gap-16 items-center">
 
             {{-- ── LEFT: Identity + CTA ── --}}
@@ -114,18 +135,14 @@
 
                 {{-- Heading --}}
                 <h1 class="reveal fade-up delay-75 tracking-tight leading-[1.12] mb-6">
-
-                    <span class="block text-4xl md:text-5xl lg:text-[3.4rem] font-extrabold text-primary-navy">
+                    <span class="block text-4xl md:text-5xl lg:text-[3.5rem] font-bold text-[#102A56]"
+                          style="font-family: 'DM Serif Display', 'Playfair Display', Georgia, serif;">
                         UKM-IT<br>
-                        <span class="text-secondary-blue">Cyber Open Source</span>
+                        <span class="text-[#2563EB]">Cyber Open Source</span>
                     </span>
-
-                    <br>
-
-                    <span class="block text-lg md:text-xl font-semibold text-gray-700 mb-1">
+                    <span class="block text-base md:text-lg font-medium text-gray-700 mt-3 font-sans">
                         <i>Open Your Mind For The Future With Open Source</i>
                     </span>
-
                 </h1>
 
                 {{-- Description --}}
@@ -268,24 +285,8 @@
          id="upcoming-section"
          aria-labelledby="upcoming-heading">
 
-    {{-- Subtle dot-grid background --}}
-    <div
-        class="absolute inset-0 pointer-events-none"
-        style="background-image: radial-gradient(circle, rgba(30,136,229,0.12) 1px, transparent 1px);
-               background-size: 26px 26px;
-               opacity: 0.55;">
-    </div>
-
-
-    {{-- Soft blue radial glow --}}
-    <div
-        class="absolute top-1/2 left-1/2
-               -translate-x-1/2 -translate-y-1/2
-               w-[520px] h-[260px]
-               pointer-events-none"
-        style="background: radial-gradient(ellipse, rgba(30,136,229,0.10) 0%, transparent 68%);
-               filter: blur(36px);">
-    </div>
+    {{-- Abstract Geometric Background Shapes --}}
+    <x-cos-shapes variant="activity" />
 
 
     <div
@@ -334,16 +335,10 @@
 
 
         {{-- ── Section Heading ── --}}
-        <h2
-            id="upcoming-heading"
-            class="text-2xl md:text-[1.75rem]
-                   font-bold
-                   text-primary-navy
-                   tracking-tight
-                   mb-6">
-
-            Agenda COS Selanjutnya
-
+        <h2 id="upcoming-heading"
+            class="cos-heading text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight mb-6 text-[#102A56]"
+            style="font-family: 'DM Serif Display', 'Playfair Display', Georgia, serif;">
+            Agenda COS <span class="text-[#2563EB]">Selanjutnya</span>
         </h2>
 
 
@@ -1021,308 +1016,149 @@
 
 
 {{-- ============================================================
-    SAMBUTAN KETUA UMUM
+    SAMBUTAN KETUA UMUM — EDITORIAL LANDING SECTION (REDESIGNED)
 ============================================================ --}}
 @if($ketuaUmum)
-
     @php
-
         $member = $ketuaUmum->member;
-
-        $sambutan =
-            \App\Models\Setting::get(
-                'ketua_sambutan',
-                ''
-            );
-
+        $sambutan = \App\Models\Setting::get('ketua_sambutan', '');
     @endphp
 
+    <section class="relative overflow-hidden py-16 md:py-24 lg:py-28"
+             id="sambutan-ketua-umum"
+             style="background: linear-gradient(135deg, #F8FAFD 0%, #F4F7FC 60%, #EFF4FB 100%);">
 
-   <section class="relative overflow-hidden bg-[#F8FAFC] pt-0 pb-14 md:pb-16">
+        {{-- Abstract Geometric Background Shapes --}}
+        <x-cos-shapes variant="welcome" />
 
-        <div
-            class="max-w-6xl mx-auto
-                   px-4 sm:px-6 lg:px-8">
+        <div class="section-container relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 xl:gap-16 items-center">
 
+                {{-- ════════════════════════════════════════════════════════════
+                     KOLOM KIRI (approx 58-60% width -> 7 cols on lg)
+                     ════════════════════════════════════════════════════════════ --}}
+                <div class="lg:col-span-7 flex flex-col justify-center">
 
-            {{-- Header --}}
-            <div class="mb-10 text-center">
+                    {{-- 1. Eyebrow: Horizontal blue dash + Pill badge --}}
+                    <div class="flex items-center gap-3 mb-5">
+                        <span class="inline-block w-8 h-[3px] bg-[#2563EB] rounded-full" aria-hidden="true"></span>
 
-                <span
-                    class="inline-flex items-center gap-2
-                           px-4 py-1.5 mb-4
-                           rounded-full
-                           border border-slate-200
-                           bg-white
-                           text-slate-800
-                           text-xs font-bold
-                           tracking-wider uppercase
-                           shadow-sm">
-
-                    <x-lucide-message-circle
-                        class="w-4 h-4 text-blue-600"
-                    />
-
-                    Sambutan Ketua Umum
-
-                </span>
-
-
-                <h2
-                    class="text-3xl md:text-4xl
-                           font-extrabold
-                           tracking-tight
-                           text-[#0F2B5B]">
-
-                    Selamat Datang di UKM-IT COS
-
-                </h2>
-
-            </div>
-
-
-            {{-- Main Layout --}}
-            <div
-                class="flex flex-col
-                       lg:flex-row
-                       items-center
-                       justify-center
-                       gap-8 lg:gap-12">
-
-
-                {{-- Profile Card --}}
-                <div
-                    class="relative
-                           w-full
-                           max-w-[320px]
-                           shrink-0">
-
-
-                    {{-- Decorative Shapes --}}
-                    <div
-                        class="absolute
-                               -bottom-6 -left-6
-                               w-44 h-44
-                               rounded-full
-                               bg-slate-200/60
-                               pointer-events-none
-                               -z-10">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EAF1FF] border border-[#D5E3FC] text-[#2563EB] text-xs font-bold tracking-wider uppercase shadow-xs">
+                            {{-- Megaphone icon --}}
+                            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m3 11 18-5v12L3 14v-3z"/>
+                                <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>
+                            </svg>
+                            <span>Sambutan Ketua Umum</span>
+                        </div>
                     </div>
 
+                    {{-- 2. Main Heading: Editorial Serif Typography --}}
+                    <h2 class="text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-tight leading-[1.12] mb-4 text-[#102A56]"
+                        style="font-family: 'Playfair Display', Georgia, serif;">
+                        Selamat Datang di<br>
+                        <span class="text-[#2563EB]">UKM-IT COS</span>
+                    </h2>
 
-                    <div
-                        class="absolute
-                               -top-6 -right-6
-                               w-44 h-44
-                               rounded-full
-                               bg-slate-200/60
-                               pointer-events-none
-                               -z-10">
-                    </div>
+                    {{-- 3. Subtitle --}}
+                    <p class="text-base sm:text-lg text-[#53647D] font-normal leading-relaxed mb-8 max-w-xl">
+                        Berkarya, berkolaborasi, dan bertumbuh bersama teknologi.
+                    </p>
 
+                    {{-- 4. White Sambutan Card (Quote Panel) --}}
+                    <div class="relative bg-white rounded-[24px] border border-[#E3EAF5] p-7 sm:p-9 shadow-[0_12px_36px_-12px_rgba(16,42,86,0.08)] hover:shadow-[0_16px_44px_-12px_rgba(16,42,86,0.12)] transition-shadow duration-300">
 
-                    {{-- Card --}}
-                    <div
-                        class="relative z-10
-                               w-full
-                               rounded-3xl
-                               bg-white
-                               p-6
-                               text-center
-                               shadow-xl
-                               shadow-slate-200/80">
-
-
-                        {{-- Photo --}}
-                        <div
-                            class="relative flex
-                                   w-full
-                                   justify-center">
-
-                            @if($member && $member->photo)
-
-                                <div
-                                    class="relative
-                                           w-full
-                                           h-[300px]
-                                           overflow-hidden
-                                           rounded-2xl
-                                           bg-slate-100">
-
-                                    <img
-                                        src="{{ asset('images/' . $member->photo) }}"
-                                        alt="{{ $member->name }}"
-                                        class="w-full h-full
-                                               object-cover
-                                               object-center"
-                                    >
-
-
-                                    {{-- Photo Overlay --}}
-                                    <div
-                                        class="absolute inset-0
-                                               bg-gradient-to-t
-                                               from-black/10
-                                               via-transparent
-                                               to-transparent
-                                               pointer-events-none">
-                                    </div>
-
-
-                                    {{-- Quote Badge --}}
-                                    <div
-                                        class="absolute
-                                               top-3 right-3
-                                               flex
-                                               h-11 w-11
-                                               items-center
-                                               justify-center
-                                               rounded-full
-                                               border-2 border-white
-                                               bg-[#0F2B5B]
-                                               text-white
-                                               shadow-lg">
-
-                                        <svg
-                                            width="18"
-                                            height="18"
-                                            viewBox="0 0 24 24"
-                                            fill="currentColor">
-
-                                            <path
-                                                d="M7.17 17H4.5A2.5 2.5 0 0 1 2 14.5V9A5 5 0 0 1 7 4h.5v3H7a2 2 0 0 0-2 2v1h2.17A2.83 2.83 0 0 1 10 12.83v1.34A2.83 2.83 0 0 1 7.17 17Zm10 0H14.5a2.5 2.5 0 0 1-2.5-2.5V9a5 5 0 0 1 5-5h.5v3H17a2 2 0 0 0-2 2v1h2.17A2.83 2.83 0 0 1 20 12.83v1.34A2.83 2.83 0 0 1 17.17 17Z">
-                                            </path>
-
-                                        </svg>
-
-                                    </div>
-
-                                </div>
-
-                            @else
-
-                                <div
-                                    class="flex
-                                           w-full
-                                           h-[300px]
-                                           items-center
-                                           justify-center
-                                           rounded-2xl
-                                           bg-slate-100">
-
-                                    <x-lucide-user
-                                        class="w-20 h-20
-                                               text-slate-300"
-                                    />
-
-                                </div>
-
-                            @endif
-
+                        {{-- Quote Icon (Large Blue SVG) --}}
+                        <div class="mb-5 text-[#2563EB]">
+                            <svg class="w-9 h-9 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/>
+                            </svg>
                         </div>
 
+                        {{-- Body Text --}}
+                        <div class="text-[#334155] text-sm sm:text-[15px] leading-[1.8] space-y-4 mb-7 text-left font-normal">
+                            @if($sambutan)
+                                @foreach(explode("\n", $sambutan) as $paragraph)
+                                    @if(trim($paragraph) !== '')
+                                        <p>{{ trim($paragraph) }}</p>
+                                    @endif
+                                @endforeach
+                            @else
+                                <p class="italic text-slate-400">
+                                    Sambutan Ketua Umum belum tersedia. Silakan isi melalui menu Settings pada panel admin.
+                                </p>
+                            @endif
+                        </div>
 
-                        {{-- Identity --}}
-                        <div
-                            class="px-4
-                                   pt-7
-                                   pb-5
-                                   text-center">
+                        {{-- Footer: Vertical blue accent bar + Author Info --}}
+                        <div class="flex items-center pt-2">
+                            <span class="w-1 h-9 bg-[#2563EB] rounded-full mr-3.5 shrink-0" aria-hidden="true"></span>
+                            <div>
+                                <h4 class="text-base font-bold text-[#102A56] leading-tight">
+                                    {{ $member->name ?? 'Kasfillah' }}
+                                </h4>
+                                <p class="text-xs sm:text-sm text-[#64748B] font-medium leading-tight mt-0.5">
+                                    {{ $ketuaUmum->position->name ?? 'Ketua Umum' }} UKM-IT Cyber Open Source
+                                </p>
+                            </div>
+                        </div>
 
-                            <h3
-                                class="mb-3
-                                       text-xl md:text-2xl
-                                       font-extrabold
-                                       leading-tight
-                                       tracking-tight
-                                       text-[#0F2B5B]">
+                    </div>
 
+                </div>
+
+
+                {{-- ════════════════════════════════════════════════════════════
+                     KOLOM KANAN (approx 40-42% width -> 5 cols on lg)
+                     Profile Card of Ketua Umum
+                     ════════════════════════════════════════════════════════════ --}}
+                <div class="lg:col-span-5 relative flex justify-center">
+
+                    {{-- Ambient Halo Orb behind Profile Card --}}
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[420px] rounded-full pointer-events-none z-0 opacity-70 hidden sm:block"
+                         style="background: radial-gradient(circle, rgba(147, 197, 253, 0.45) 0%, rgba(37, 99, 235, 0.12) 45%, transparent 70%); filter: blur(45px);"
+                         aria-hidden="true">
+                    </div>
+
+                    {{-- Layered Blue Geometric Backdrop (Peeking from behind top-right of the card) --}}
+                    <div class="absolute -top-4 -right-4 sm:-top-5 sm:-right-5 w-full max-w-[340px] sm:max-w-[380px] lg:max-w-[400px] h-[480px] sm:h-[520px] rounded-[32px] bg-[#2563EB] pointer-events-none z-0 transform translate-x-2 -translate-y-2 opacity-95 hidden sm:block" aria-hidden="true">
+                    </div>
+
+                    {{-- Outer Profile Card --}}
+                    <div class="relative z-10 w-full max-w-[340px] sm:max-w-[380px] lg:max-w-[400px] bg-white rounded-[28px] sm:rounded-[32px] p-4 sm:p-5 pb-6 border border-[#E3EAF5] shadow-[0_20px_50px_-15px_rgba(16,42,86,0.12)] hover:shadow-[0_24px_60px_-15px_rgba(16,42,86,0.18)] transition-all duration-300">
+
+                        {{-- Photo Container --}}
+                        <div class="relative w-full h-[360px] sm:h-[400px] lg:h-[420px] rounded-[22px] overflow-hidden bg-slate-100 border border-slate-100/80 shadow-xs"
+                             style="height: 420px; min-height: 380px;">
+                            @if($member && $member->photo)
+                                <img src="{{ asset('images/' . $member->photo) }}"
+                                     alt="{{ $member->name ?? 'Ketua Umum' }}"
+                                     class="w-full h-full select-none pointer-events-none transition-transform duration-500"
+                                     style="object-fit: cover !important; object-position: center 20% !important; width: 100% !important; height: 100% !important; display: block;">
+                            @else
+                                <div class="w-full h-full flex items-center justify-center bg-slate-100 text-slate-300">
+                                    <x-lucide-user class="w-24 h-24" />
+                                </div>
+                            @endif
+                        </div>
+
+                        {{-- Identity Info underneath Photo --}}
+                        <div class="pt-5 pb-1 text-center">
+                            <h3 class="text-xl sm:text-2xl font-bold text-[#102A56] tracking-tight mb-1"
+                                style="font-family: 'Playfair Display', Georgia, serif;">
                                 {{ $member->name ?? 'Kasfillah' }}
-
                             </h3>
 
-
-                            <p
-                                class="text-sm
-                                       font-semibold
-                                       leading-normal
-                                       text-slate-600">
-
+                            <p class="text-sm text-[#64748B] font-medium mb-3">
                                 {{ $ketuaUmum->position->name ?? 'Ketua Umum' }}
-
                             </p>
 
+                            {{-- Divider --}}
+                            <div class="w-2/3 h-px bg-[#E3EAF5] mx-auto my-3"></div>
 
-                            <p
-                                class="mt-2
-                                       text-xs
-                                       font-medium
-                                       leading-relaxed
-                                       text-slate-400">
-
+                            <p class="text-xs sm:text-sm font-semibold text-[#2563EB] tracking-wide">
                                 UKM-IT Cyber Open Source
-
                             </p>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                {{-- Speech Card --}}
-                <div
-                    class="w-full
-                           flex-1">
-
-                    <div
-                        class="flex
-                               min-h-[280px]
-                               flex-col
-                               justify-center
-                               rounded-3xl
-                               border-[2.5px]
-                               border-[#0F2B5B]
-                               bg-white
-                               p-6 sm:p-8 md:p-10
-                               shadow-sm">
-
-                        <div
-                            class="space-y-4
-                                   text-justify
-                                   text-sm md:text-base
-                                   leading-relaxed
-                                   text-slate-600">
-
-                            @if($sambutan)
-
-                                @foreach(
-                                    explode("\n", $sambutan)
-                                    as $paragraph
-                                )
-
-                                    @if(trim($paragraph) !== '')
-
-                                        <p>
-                                            {{ trim($paragraph) }}
-                                        </p>
-
-                                    @endif
-
-                                @endforeach
-
-                            @else
-
-                                <p class="italic text-slate-400">
-
-                                    Sambutan Ketua Umum belum tersedia.
-                                    Silakan isi melalui menu Settings pada panel admin.
-
-                                </p>
-
-                            @endif
-
                         </div>
 
                     </div>
@@ -1330,228 +1166,20 @@
                 </div>
 
             </div>
-
         </div>
-
     </section>
-
 @endif
-
-
-
-{{-- ============================================================
-    STATISTIK
-============================================================ --}}
-<section class="bg-bg-page py-12 md:py-16">
-
-    <div class="section-container">
-
-        {{-- Header --}}
-        <div
-            class="reveal fade-up
-                   mb-8
-                   text-center
-                   md:mb-10">
-
-            <h2
-                class="mt-2
-                       text-3xl md:text-4xl
-                       font-bold
-                       text-primary-navy">
-
-                Statistik
-
-            </h2>
-
-            <p
-                class="mx-auto mt-2
-                       max-w-xl
-                       text-sm
-                       text-gray-500">
-
-                Gambaran singkat perkembangan dan aktivitas UKM-IT Cyber Open Source.
-
-            </p>
-
-        </div>
-
-
-        @php
-
-            $statsData = [
-
-                [
-                    'value' => $stats['members'] ?? 0,
-                    'label' => 'Total Anggota',
-                    'description' => 'Anggota terdaftar',
-                    'color' => 'text-secondary-blue',
-                    'bg' => 'bg-blue-50',
-                    'border' => 'border-blue-100',
-                    'icon' => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
-                ],
-
-                [
-                    'value' => $stats['divisions'] ?? 0,
-                    'label' => 'Divisi Aktif',
-                    'description' => 'Bidang dalam organisasi',
-                    'color' => 'text-indigo-600',
-                    'bg' => 'bg-indigo-50',
-                    'border' => 'border-indigo-100',
-                    'icon' => '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
-                ],
-
-                [
-                    'value' => $stats['activities'] ?? 0,
-                    'label' => 'Kegiatan',
-                    'description' => 'Program & kegiatan',
-                    'color' => 'text-orange-500',
-                    'bg' => 'bg-orange-50',
-                    'border' => 'border-orange-100',
-                    'icon' => '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
-                ],
-
-                [
-                    'value' => $stats['articles'] ?? 0,
-                    'label' => 'Artikel Terbit',
-                    'description' => 'Publikasi & informasi',
-                    'color' => 'text-purple-600',
-                    'bg' => 'bg-purple-50',
-                    'border' => 'border-purple-100',
-                    'icon' => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
-                ],
-
-            ];
-
-        @endphp
-
-
-        {{-- Cards --}}
-        <div
-            class="grid grid-cols-2
-                   gap-4
-                   lg:grid-cols-4
-                   md:gap-6">
-
-            @foreach($statsData as $i => $stat)
-
-                <div
-                    class="reveal fade-up
-                           delay-{{ $i * 75 }}
-                           group
-                           relative
-                           overflow-hidden
-                           rounded-2xl
-                           border border-gray-100
-                           bg-white
-                           p-5 md:p-6
-                           shadow-sm
-                           transition-all duration-300
-                           hover:-translate-y-1
-                           hover:shadow-xl">
-
-
-                    {{-- Icon --}}
-                    <div
-                        class="relative z-10
-                               mb-5
-                               flex
-                               h-11 w-11
-                               md:h-12 md:w-12
-                               items-center
-                               justify-center
-                               rounded-xl
-                               border
-                               {{ $stat['bg'] }}
-                               {{ $stat['border'] }}
-                               {{ $stat['color'] }}
-                               transition-transform duration-300
-                               group-hover:scale-105">
-
-                        <svg
-                            width="22"
-                            height="22"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round">
-
-                            {!! $stat['icon'] !!}
-
-                        </svg>
-
-                    </div>
-
-
-                    {{-- Content --}}
-                    <div class="relative z-10">
-
-                        <div
-                            class="text-3xl md:text-4xl
-                                   font-extrabold
-                                   leading-none
-                                   tracking-tight
-                                   text-primary-navy">
-
-                            {{ $stat['value'] }}
-
-                        </div>
-
-
-                        <div
-                            class="mt-2
-                                   text-sm md:text-base
-                                   font-bold
-                                   text-gray-800">
-
-                            {{ $stat['label'] }}
-
-                        </div>
-
-
-                        <div
-                            class="mt-1
-                                   text-[11px] md:text-xs
-                                   text-gray-400">
-
-                            {{ $stat['description'] }}
-
-                        </div>
-
-                    </div>
-
-
-                    {{-- Bottom Accent --}}
-                    <div
-                        class="absolute
-                               bottom-0
-                               left-0
-                               right-0
-                               h-1
-                               {{ $stat['bg'] }}
-                               transition-all duration-300
-                               group-hover:h-1.5">
-                    </div>
-
-                </div>
-
-            @endforeach
-
-        </div>
-
-    </div>
-
-</section>
 
 
 
 {{-- ============================================================
     TENTANG KAMI
 ============================================================ --}}
-<section class="section-spacing">
+<section class="section-spacing relative overflow-hidden bg-white">
+    {{-- Abstract Geometric Background Shapes --}}
+    <x-cos-shapes variant="about" />
 
-    <div class="section-container">
+    <div class="section-container relative z-10">
 
         <div
             class="grid
@@ -1564,26 +1192,17 @@
             {{-- Content --}}
             <div class="reveal fade-up">
 
-                <span
-                    class="mb-3 block
-                           text-xs font-semibold
-                           uppercase tracking-widest
-                           text-secondary-blue">
+                <div class="flex items-center gap-2.5 mb-3">
+                    <span class="inline-block w-6 h-[2.5px] bg-[#2563EB] rounded-full" aria-hidden="true"></span>
+                    <span class="text-xs font-bold tracking-wider uppercase text-[#2563EB] font-sans">
+                        Tentang Kami
+                    </span>
+                </div>
 
-                    Tentang Kami
-
-                </span>
-
-
-                <h2
-                    class="mb-6
-                           text-3xl md:text-4xl
-                           font-bold
-                           leading-tight
-                           text-gray-900">
-
-                    Wadah Mahasiswa untuk Belajar, Berkarya, dan Berinovasi
-
+                <h2 class="cos-heading text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-[1.12] mb-6 text-[#102A56]"
+                    style="font-family: 'DM Serif Display', 'Playfair Display', Georgia, serif;">
+                    Wadah Mahasiswa untuk<br>
+                    <span class="text-[#2563EB]">Belajar, Berkarya, & Berinovasi</span>
                 </h2>
 
 
@@ -1763,9 +1382,12 @@
     <section
         class="section-spacing
                border-y border-gray-100
-               bg-white">
+               bg-[#F8FAFD] relative overflow-hidden">
 
-        <div class="section-container">
+        {{-- Abstract Geometric Background Shapes --}}
+        <x-cos-shapes variant="division" />
+
+        <div class="section-container relative z-10">
 
 
             {{-- Header --}}
@@ -1776,25 +1398,18 @@
                        max-w-2xl
                        text-center">
 
-                <span
-                    class="mb-3 block
-                           text-xs font-semibold
-                           uppercase tracking-widest
-                           text-secondary-blue">
-
-                    Bidang Fokus
-
-                </span>
+                <div class="flex items-center justify-center gap-2.5 mb-3">
+                    <span class="inline-block w-6 h-[2.5px] bg-[#2563EB] rounded-full" aria-hidden="true"></span>
+                    <span class="text-xs font-bold tracking-wider uppercase text-[#2563EB] font-sans">
+                        Bidang Fokus
+                    </span>
+                </div>
 
 
-                <h2
-                    class="mb-4
-                           text-3xl md:text-4xl
-                           font-bold
-                           text-gray-900">
-
-                    Divisi UKM-IT COS
-
+                <h2 class="cos-heading text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-[1.12] mb-4 text-[#102A56]"
+                    style="font-family: 'DM Serif Display', 'Playfair Display', Georgia, serif;">
+                    Eksplorasi Divisi<br>
+                    <span class="text-[#2563EB]">UKM-IT COS</span>
                 </h2>
 
 
@@ -1926,13 +1541,70 @@
 
 
 {{-- ============================================================
+    PROYEK KAMI / SHOWCASE
+============================================================ --}}
+@if(isset($featuredProjects) && $featuredProjects->count() > 0)
+    <section class="section-spacing bg-slate-50/70 border-b border-gray-100 relative overflow-hidden" id="proyek-showcase">
+        {{-- Abstract Geometric Background Shapes --}}
+        <x-cos-shapes variant="project" />
+
+        <div class="section-container relative z-10">
+
+            {{-- Header --}}
+            <div class="reveal fade-up mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div>
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <span class="inline-block w-6 h-[2.5px] bg-[#2563EB] rounded-full" aria-hidden="true"></span>
+                        <span class="text-xs font-bold tracking-wider uppercase text-[#2563EB] font-sans">
+                            Showcase Karya
+                        </span>
+                    </div>
+                    <h2 class="cos-heading text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-[1.12] mb-3 text-[#102A56]"
+                        style="font-family: 'DM Serif Display', 'Playfair Display', Georgia, serif;">
+                        Proyek Unggulan<br>
+                        <span class="text-[#2563EB]">Anggota COS</span>
+                    </h2>
+                    <p class="mt-2 text-gray-500 max-w-xl text-sm md:text-base leading-relaxed">
+                        Karya, aplikasi, dan eksperimen teknologi yang dikembangkan oleh anggota UKM-IT COS untuk menjawab kebutuhan nyata.
+                    </p>
+                </div>
+
+                <div class="shrink-0">
+                    <a href="{{ route('public.proyek') }}"
+                       class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-secondary-blue bg-white border border-gray-200 shadow-sm hover:bg-blue-50/50 hover:border-blue-200 hover:text-blue-700 transition-all group">
+                        <span>Lihat Semua Proyek</span>
+                        <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            {{-- Cards Grid --}}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8" style="align-items: start;">
+                @foreach($featuredProjects as $i => $project)
+                    <div class="reveal fade-up delay-{{ ($i % 3) * 75 }}" style="min-height: 480px;">
+                        <x-project-flip-card :project="$project" />
+                    </div>
+                @endforeach
+            </div>
+
+        </div>
+    </section>
+@endif
+
+
+
+{{-- ============================================================
     ARTIKEL / BERITA
 ============================================================ --}}
 @if($latestArticles->count() > 0)
 
-    <section class="section-spacing">
+    <section class="section-spacing relative overflow-hidden bg-white">
+        {{-- Abstract Geometric Background Shapes --}}
+        <x-cos-shapes variant="article" />
 
-        <div class="section-container">
+        <div class="section-container relative z-10">
 
 
             {{-- Header --}}
@@ -1948,24 +1620,18 @@
 
                 <div>
 
-                    <span
-                        class="mb-3 block
-                               text-xs font-semibold
-                               uppercase tracking-widest
-                               text-secondary-blue">
-
-                        Publikasi
-
-                    </span>
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <span class="inline-block w-6 h-[2.5px] bg-[#2563EB] rounded-full" aria-hidden="true"></span>
+                        <span class="text-xs font-bold tracking-wider uppercase text-[#2563EB] font-sans">
+                            Publikasi
+                        </span>
+                    </div>
 
 
-                    <h2
-                        class="text-3xl md:text-4xl
-                               font-bold
-                               text-gray-900">
-
-                        Berita Terbaru
-
+                    <h2 class="cos-heading text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-[1.12] text-[#102A56]"
+                        style="font-family: 'DM Serif Display', 'Playfair Display', Georgia, serif;">
+                        Informasi & Berita<br>
+                        <span class="text-[#2563EB]">Terbaru</span>
                     </h2>
 
                 </div>
@@ -2183,29 +1849,8 @@
            bg-primary-navy
            py-16 md:py-20">
 
-
-    {{-- Dot Grid --}}
-    <div
-        class="absolute inset-0
-               opacity-[0.05]"
-        style="background-image: radial-gradient(circle, #fff 1px, transparent 1px);
-               background-size: 24px 24px;">
-    </div>
-
-
-    {{-- Glow --}}
-    <div
-        class="absolute
-               top-0 right-0
-               w-96 h-96
-               translate-x-1/2
-               -translate-y-1/2
-               rounded-full
-               bg-secondary-blue/20
-               blur-3xl
-               pointer-events-none">
-    </div>
-
+    {{-- Abstract Geometric Background Shapes --}}
+    <x-cos-shapes variant="cta" />
 
     <div
         class="reveal fade-up
@@ -2225,17 +1870,10 @@
         </span>
 
 
-        <h2
-            class="mb-4
-                   text-3xl md:text-4xl
-                   font-bold
-                   leading-tight
-                   text-white">
-
-            Siap Jadi Bagian dari<br>
-            Komunitas Kami?
-
-        </h2>
+        <h2 class="cos-heading text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-[1.12] mb-4 text-white"
+            style="font-family: 'DM Serif Display', 'Playfair Display', Georgia, serif; text-white">
+            <span class="text-[#93C5FD]">Join COS?</span>
+        </h2>   
 
 
         <p
@@ -2667,8 +2305,14 @@
         const slide = slides[index];
         if (!slide) return;
         const src = slide.dataset.src;
-        if (src && !slide.style.backgroundImage.includes(src)) {
-            slide.style.backgroundImage = `url('${src}')`;
+        if (src) {
+            if (!slide.style.backgroundImage.includes(src)) {
+                slide.style.backgroundImage = `url('${src}')`;
+            }
+            const img = slide.querySelector('img');
+            if (img && img.src !== src) {
+                img.src = src;
+            }
         }
     };
 

@@ -15,15 +15,15 @@
         @csrf
 
         {{-- Tab Navigation --}}
-        <div style="display:flex; gap:0; margin-bottom:20px; border-bottom:2px solid #e2e8f0;">
+        <div style="display:flex; gap:0; margin-bottom:20px; border-bottom:2px solid #e2e8f0; overflow-x:auto; -webkit-overflow-scrolling:touch; width:100%;">
             @foreach($settings as $group => $groupSettings)
             <button type="button"
                 onclick="switchTab('{{ $group }}')"
                 id="tab-btn-{{ $group }}"
-                style="padding:10px 20px; border:none; background:none; font-size:13px; font-weight:600; cursor:pointer;
+                style="padding:10px 16px; border:none; background:none; font-size:13px; font-weight:600; cursor:pointer;
                        border-bottom:3px solid {{ $loop->first ? '#1E88E5' : 'transparent' }};
                        color:{{ $loop->first ? '#1E88E5' : '#64748B' }};
-                       margin-bottom:-2px; transition:all 0.2s;">
+                       margin-bottom:-2px; transition:all 0.2s; white-space:nowrap; flex-shrink:0;">
                 @if($group === 'general') ⚙️ Umum
                 @elseif($group === 'about') 🏫 Tentang UKM
                 @elseif($group === 'social') 📱 Media Sosial

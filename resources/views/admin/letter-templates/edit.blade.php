@@ -89,7 +89,7 @@
 
                 <div id="file-name-display" style="margin-top:.5rem; font-size:.82rem; color:#6b7280; word-break:break-all; display:none;"></div>
                 <div style="margin-top:.4rem; font-size:.78rem; color:#9ca3af;">
-                    Format yang diperbolehkan: Word (.doc, .docx) atau PDF (.pdf). Maks. 10 MB.
+                    Format yang diperbolehkan: Word (.doc, .docx) atau PDF (.pdf). Maks. 50 MB.
                 </div>
             </div>
 

@@ -133,7 +133,7 @@ class FinanceController extends Controller
             'description' => ['required', 'string', 'max:500'],
             'amount'      => ['required', 'integer', 'min:1'],
             'type'        => ['required', 'in:income,expense'],
-            'receipt'     => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
+            'receipt'     => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:10240'],
         ]);
 
         $data['period_id'] = $activePeriod->id;
@@ -174,7 +174,7 @@ class FinanceController extends Controller
             'description' => ['required', 'string', 'max:500'],
             'amount'      => ['required', 'integer', 'min:1'],
             'type'        => ['required', 'in:income,expense'],
-            'receipt'     => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
+            'receipt'     => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:10240'],
         ]);
 
         if ($request->hasFile('receipt')) {

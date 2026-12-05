@@ -6,20 +6,19 @@
 @section('content')
 
 {{-- PAGE HEADER --}}
-<section class="bg-white border-b border-gray-200 py-12 md:py-20">
-    <div class="section-container">
-        <div class="max-w-3xl">
-            <span class="text-secondary-blue font-semibold tracking-wider uppercase text-sm mb-2 block">Dokumentasi</span>
-            <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-6">Galeri COS</h1>
-            <p class="text-lg text-gray-600 leading-relaxed">
-                Kumpulan momen, kegiatan, dan dokumentasi kebersamaan dari seluruh anggota UKM-IT COS.
-            </p>
-        </div>
-    </div>
-</section>
+<x-cos-page-header
+    eyebrow="Dokumentasi"
+    titleNavy="Galeri Kegiatan"
+    titleBlue="UKM-IT COS"
+    description="Kumpulan momen, kegiatan, dan dokumentasi kebersamaan dari seluruh anggota UKM-IT COS."
+    shapeVariant="gallery"
+/>
 
-<section class="section-spacing">
-    <div class="section-container">
+<section class="section-spacing relative overflow-hidden">
+    {{-- Abstract Geometric Background Shapes --}}
+    <x-cos-shapes variant="gallery" />
+
+    <div class="section-container relative z-10">
         
         @if($photos->count() > 0)
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">

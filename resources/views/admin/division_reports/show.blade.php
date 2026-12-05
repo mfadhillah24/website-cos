@@ -71,7 +71,7 @@
                         <label class="form-label">Pilih Foto (bisa banyak sekaligus)</label>
                         <input type="file" name="photos[]" id="photo-upload" accept="image/*" multiple class="form-control" required
                             onchange="updatePhotoPreview(this)">
-                        <div class="text-xs text-muted" style="margin-top: 4px;">Format: JPG, PNG, WebP · Maks. 3MB per foto</div>
+                        <div class="text-xs text-muted" style="margin-top: 4px;">Format: JPG, PNG, WebP · Maks. 20MB per foto</div>
                     </div>
                     <div class="form-group" style="margin-bottom: 0;">
                         <label class="form-label">Caption (Opsional)</label>

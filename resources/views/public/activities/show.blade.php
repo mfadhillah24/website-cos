@@ -6,8 +6,11 @@
 @section('content')
 
 {{-- PAGE HEADER --}}
-<section class="bg-white border-b border-gray-200 py-12">
-    <div class="section-container">
+<section class="bg-white border-b border-gray-200 py-12 relative overflow-hidden">
+    {{-- Abstract Geometric Background Shapes --}}
+    <x-cos-shapes variant="detail" />
+
+    <div class="section-container relative z-10">
         <nav class="flex text-gray-500 text-sm font-medium mb-6" aria-label="Breadcrumb">
             <ol class="inline-flex items-center space-x-1 md:space-x-3">
                 <li class="inline-flex items-center">
@@ -26,7 +29,8 @@
             @if($activity->division)
                 <span class="inline-block px-3 py-1 bg-secondary-blue/10 text-secondary-blue text-xs font-semibold rounded-md mb-4">{{ $activity->division->name }}</span>
             @endif
-            <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 mb-6 leading-tight">{{ $activity->title }}</h1>
+            <h1 class="cos-heading text-3xl md:text-4xl lg:text-[42px] font-bold text-[#102A56] mb-6 leading-tight"
+                style="font-family: 'DM Serif Display', 'Playfair Display', Georgia, serif;">{{ $activity->title }}</h1>
 
             <div class="flex flex-wrap items-center gap-6 text-sm text-gray-500 font-medium">
                 @if($activity->start_date)
@@ -51,8 +55,11 @@
     </div>
 </section>
 
-<section class="section-spacing">
-    <div class="section-container">
+<section class="section-spacing relative overflow-hidden">
+    {{-- Abstract Geometric Background Shapes --}}
+    <x-cos-shapes variant="activity" />
+
+    <div class="section-container relative z-10">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
 
             {{-- MAIN CONTENT --}}

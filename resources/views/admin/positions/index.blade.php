@@ -15,8 +15,8 @@
         </a>
         @endcan
     </div>
-    <div class="table-wrap">
-        <table>
+    <div class="desktop-table-view table-wrap">
+        <table class="table">
             <thead>
                 <tr>
                     <th>Urutan</th>
@@ -57,6 +57,44 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    {{-- Mobile Card Layout --}}
+    <div class="mobile-card-list">
+        @forelse ($positions as $position)
+            <div class="mobile-data-card">
+                <div class="mobile-card-header">
+                    <div>
+                        <div class="mobile-card-title">{{ $position->name }}</div>
+                        <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">
+                            <code style="background:var(--gray-100); padding:2px 6px; border-radius:4px; font-size:11px;">{{ $position->slug }}</code>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="badge badge-gray">Urutan #{{ $position->order }}</span>
+                    </div>
+                </div>
+                @if($position->description)
+                <div class="mobile-card-body">
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Deskripsi</span>
+                        <span class="mobile-card-value">{{ $position->description }}</span>
+                    </div>
+                </div>
+                @endif
+                <div class="mobile-card-actions">
+                    <a href="{{ route('admin.positions.edit', $position) }}" class="btn btn-secondary btn-sm" style="flex:1;justify-content:center;">Edit</a>
+                    <form method="POST" action="{{ route('admin.positions.destroy', $position) }}" style="display:inline-flex;">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Hapus jabatan {{ $position->name }}?')">Hapus</button>
+                    </form>
+                </div>
+            </div>
+        @empty
+            <div class="mobile-card-empty">
+                Belum ada data jabatan.
+            </div>
+        @endforelse
     </div>
 </div>
 @endsection

@@ -91,7 +91,7 @@
                     <label class="form-label">Bukti Transaksi (opsional)</label>
                     <input type="file" name="receipt" class="form-control @error('receipt') is-invalid @enderror"
                         accept=".jpg,.jpeg,.png,.pdf">
-                    <div class="form-text">Format: JPG, PNG, PDF. Maks. 2MB.</div>
+                    <div class="form-text">Format: JPG, PNG, PDF. Maks. 10MB.</div>
                     @error('receipt')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
 

@@ -84,7 +84,7 @@
             <div class="mb-6">
                 <label class="form-label required">File Dokumen</label>
                 <input type="file" name="file" class="form-control @error('file') is-invalid @enderror" required accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png">
-                <div class="form-text mt-1 text-xs text-gray-500">Format didukung: PDF, DOC/X, XLS/X, PPT/X, JPG, PNG. Maksimal 10MB.</div>
+                <div class="form-text mt-1 text-xs text-gray-500">Format didukung: PDF, DOC/X, XLS/X, PPT/X, JPG, PNG. Maksimal 50MB.</div>
                 @error('file')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
 

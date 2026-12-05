@@ -111,7 +111,7 @@
         <a href="{{ route('admin.rabs.index') }}" style="font-size:12px;color:#2563EB;text-decoration:none;">Lihat Semua →</a>
     </div>
     <div class="card-body" style="padding:16px 24px;">
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;">
+        <div class="stats-grid" style="gap:16px;">
             <div style="text-align:center;">
                 <div style="font-size:24px;font-weight:700;color:var(--text-primary);">{{ $rabCount }}</div>
                 <div style="font-size:12px;color:var(--text-secondary);">Total RAB</div>
@@ -181,7 +181,8 @@
         <span style="font-size:13px;color:var(--text-secondary);">{{ $finances->count() }} transaksi</span>
     </div>
     <div class="card-body" style="padding:0;">
-        <table class="table">
+        <div class="desktop-table-view table-wrap">
+            <table class="table">
             <thead>
                 <tr>
                     <th>Tanggal</th>
@@ -245,6 +246,65 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
+
+        {{-- Mobile Card List --}}
+        <div class="mobile-card-list">
+            @forelse($finances as $finance)
+                <div class="mobile-data-card">
+                    <div class="mobile-card-header">
+                        <div>
+                            <div class="mobile-card-title">{{ $finance->description }}</div>
+                            <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">
+                                {{ $finance->date->format('d M Y') }} · {{ $finance->category->name ?? 'Tanpa Kategori' }}
+                            </div>
+                        </div>
+                        <div>
+                            @if($finance->type === 'income')
+                                <span class="badge badge-green">Pemasukan</span>
+                            @else
+                                <span class="badge badge-red">Pengeluaran</span>
+                            @endif
+                        </div>
+                    </div>
+                    <div class="mobile-card-body">
+                        <div class="mobile-card-row">
+                            <span class="mobile-card-label">Nominal</span>
+                            <span class="mobile-card-value" style="font-size:14px; font-weight:700; color:{{ $finance->type === 'income' ? '#065F46' : '#991B1B' }};">
+                                {{ $finance->type === 'income' ? '+' : '-' }} Rp {{ number_format($finance->amount, 0, ',', '.') }}
+                            </span>
+                        </div>
+                        @if($finance->receipt_path)
+                        <div class="mobile-card-row">
+                            <span class="mobile-card-label">Bukti Transaksi</span>
+                            <span class="mobile-card-value">
+                                <a href="{{ route('file.serve', $finance->receipt_path) }}" target="_blank" class="btn btn-sm btn-secondary" style="font-size:11px; padding:2px 8px;">
+                                    Lihat Bukti ↗
+                                </a>
+                            </span>
+                        </div>
+                        @endif
+                    </div>
+                    @can('manage_finance')
+                    <div class="mobile-card-actions">
+                        <a href="{{ route('admin.finances.edit', $finance) }}" class="btn btn-sm btn-secondary">Edit</a>
+                        <form method="POST" action="{{ route('admin.finances.destroy', $finance) }}" onsubmit="return confirm('Hapus transaksi ini?')">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                        </form>
+                    </div>
+                    @endcan
+                </div>
+            @empty
+                <div class="mobile-card-empty">
+                    @if($periodLabel !== 'Semua Periode')
+                        Tidak ada transaksi untuk periode <strong>{{ $periodLabel }}</strong>.
+                    @else
+                        Belum ada transaksi untuk periode ini.
+                    @endif
+                </div>
+            @endforelse
+        </div>
     </div>
 </div>
 

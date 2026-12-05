@@ -7,14 +7,14 @@
 @section('content')
 <div style="max-width: 800px;">
     <div class="card">
-        <div class="card-header">
-            <div>
-                <h2 class="card-title">{{ $article->title }}</h2>
+        <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+            <div style="min-width:0;flex:1;">
+                <h2 class="card-title" style="word-break:break-word;">{{ $article->title }}</h2>
                 <div class="text-xs text-muted" style="margin-top: 4px;">
                     Oleh: {{ $article->author->name ?? 'Sistem' }} · Kategori: {{ $article->category->name }}
                 </div>
             </div>
-            <div class="flex gap-2">
+            <div class="flex gap-2" style="flex-wrap:wrap;">
                 @can('manage_news')
                 <a href="{{ route('admin.articles.edit', $article) }}" class="btn btn-secondary btn-sm">Edit</a>
                 @endcan

@@ -446,19 +446,30 @@
 @endphp
 
 {{-- PAGE HEADER --}}
-<section class="bg-white border-b border-gray-200 py-12 md:py-16">
-    <div class="section-container">
+<section class="bg-white border-b border-gray-200 py-12 md:py-16 relative overflow-hidden">
+    {{-- Abstract Geometric Background Shapes --}}
+    <x-cos-shapes variant="about" />
+
+    <div class="section-container relative z-10">
         <div class="reveal fade-up max-w-4xl mx-auto text-center">
-            <span class="text-secondary-blue font-semibold tracking-wider uppercase text-sm mb-2 block">Kepengurusan</span>
-            <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-6">Struktur Organisasi</h1>
-            <p class="text-lg text-gray-600 leading-relaxed mb-8">
+            <div class="flex items-center justify-center gap-2.5 mb-3">
+                <span class="inline-block w-6 h-[2.5px] bg-[#2563EB] rounded-full" aria-hidden="true"></span>
+                <span class="text-xs font-bold tracking-wider uppercase text-[#2563EB] font-sans">
+                    Kepengurusan
+                </span>
+            </div>
+            <h1 class="cos-heading text-4xl md:text-5xl font-bold tracking-tight mb-6 text-[#102A56]"
+                style="font-family: 'DM Serif Display', 'Playfair Display', Georgia, serif;">
+                Struktur <span class="text-[#2563EB]">Organisasi COS</span>
+            </h1>
+            <p class="text-lg text-gray-600 leading-relaxed mb-8 font-sans">
                 Silsilah dan susunan kepengurusan UKM-IT Cyber Open Source. Pilih periode untuk melihat detail struktur dari tahun ke tahun.
             </p>
 
             {{-- FILTER PERIODE --}}
             @if($periods->count() > 0)
                 <div class="inline-block relative w-64 text-left">
-                    <select onchange="window.location.href=this.value" class="block appearance-none w-full bg-white border border-gray-300 text-gray-700 py-3 px-4 pr-8 rounded-lg shadow leading-tight focus:outline-none focus:ring-2 focus:ring-primary-navy focus:border-primary-navy font-semibold cursor-pointer">
+                    <select onchange="window.location.href=this.value" class="cos-form-input ui-input font-semibold cursor-pointer">
                         <option value="" disabled>-- Pilih Periode --</option>
                         @foreach($periods as $p)
                             <option value="{{ route('public.organisasi.period', $p->id) }}" {{ $selectedPeriod && $p->id == $selectedPeriod->id ? 'selected' : '' }}>
@@ -466,17 +477,17 @@
                             </option>
                         @endforeach
                     </select>
-                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-700">
-                        <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
-                    </div>
                 </div>
             @endif
         </div>
     </div>
 </section>
 
-<section class="section-spacing bg-gray-50/50" style="min-height: 60vh;">
-    <div class="section-container" style="max-width: 1400px; overflow-x: auto; overflow-y: visible;">
+<section class="section-spacing bg-gray-50/50 relative overflow-hidden" style="min-height: 60vh;">
+    {{-- Abstract Geometric Background Shapes --}}
+    <x-cos-shapes variant="content" />
+
+    <div class="section-container relative z-10" style="max-width: 1400px; overflow-x: auto; overflow-y: visible;">
         @if($selectedPeriod && $managements->count() > 0)
             
             <div class="reveal fade-up delay-150 org-tree">

@@ -17,12 +17,12 @@
 
 <div style="max-width: 800px;">
     <div class="card">
-        <div class="card-header">
+        <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <h2 class="card-title">
                 Formulir: {{ $registration->name }}
             </h2>
 
-            <div class="flex gap-2">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 @can('view_registration')
                 <a href="{{ route('admin.registrations.export-single-pdf', $registration) }}"
                    class="btn btn-primary btn-sm"
@@ -61,7 +61,7 @@
 
         <div class="card-body">
             <div style="width: 100%;">
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+                <div class="grid-2" style="gap: 16px; margin-bottom: 24px;">
 
                     <div>
                         <div class="text-xs text-muted" style="margin-bottom:4px;">

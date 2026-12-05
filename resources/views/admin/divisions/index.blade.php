@@ -16,8 +16,8 @@
         @endcan
     </div>
 
-    <div class="table-wrap">
-        <table>
+    <div class="desktop-table-view table-wrap">
+        <table class="table">
             <thead>
                 <tr>
                     <th>Nama Divisi</th>
@@ -68,6 +68,55 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    {{-- Mobile Card Layout --}}
+    <div class="mobile-card-list">
+        @forelse ($divisions as $division)
+            <div class="mobile-data-card">
+                <div class="mobile-card-header">
+                    <div>
+                        <div class="mobile-card-title">{{ $division->name }}</div>
+                        <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">{{ $division->slug }}</div>
+                    </div>
+                    <div>
+                        @if($division->is_active)
+                            <span class="badge badge-green">Aktif</span>
+                        @else
+                            <span class="badge badge-gray">Nonaktif</span>
+                        @endif
+                    </div>
+                </div>
+                <div class="mobile-card-body">
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Jumlah Anggota</span>
+                        <span class="mobile-card-value">
+                            <span class="badge badge-blue">{{ $division->division_members_count }} anggota</span>
+                        </span>
+                    </div>
+                    @if($division->description)
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Deskripsi</span>
+                        <span class="mobile-card-value">{{ Str::limit($division->description, 80, '...') }}</span>
+                    </div>
+                    @endif
+                </div>
+                <div class="mobile-card-actions">
+                    <a href="{{ route('admin.divisions.show', $division) }}" class="btn btn-secondary btn-sm" style="flex:1;justify-content:center;">Detail</a>
+                    @can('manage_division')
+                    <a href="{{ route('admin.divisions.edit', $division) }}" class="btn btn-secondary btn-sm" style="flex:1;justify-content:center;">Edit</a>
+                    <form method="POST" action="{{ route('admin.divisions.destroy', $division) }}" style="display:inline-flex;">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Hapus divisi ini? Pastikan tidak ada data terkait.')">Hapus</button>
+                    </form>
+                    @endcan
+                </div>
+            </div>
+        @empty
+            <div class="mobile-card-empty">
+                Belum ada divisi. Silakan tambahkan dari tombol di atas.
+            </div>
+        @endforelse
     </div>
 </div>
 @endsection

@@ -13,8 +13,8 @@
             Tambah Role
         </a>
     </div>
-    <div class="table-wrap">
-        <table>
+    <div class="desktop-table-view table-wrap">
+        <table class="table">
             <thead>
                 <tr>
                     <th>#</th>
@@ -58,6 +58,48 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    {{-- Mobile Card Layout --}}
+    <div class="mobile-card-list">
+        @forelse ($roles as $role)
+            <div class="mobile-data-card">
+                <div class="mobile-card-header">
+                    <div>
+                        <div class="mobile-card-title">{{ $role->name }}</div>
+                        <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">
+                            {{ $role->users_count }} pengguna terhubung
+                        </div>
+                    </div>
+                    <div>
+                        @if($role->name === 'Super Admin')
+                            <span class="badge badge-blue">System</span>
+                        @endif
+                    </div>
+                </div>
+                <div class="mobile-card-body">
+                    <div class="mobile-card-row">
+                        <span class="mobile-card-label">Izin Akses</span>
+                        <span class="mobile-card-value">
+                            <span class="badge badge-gray">{{ $role->permissions->count() }} permission</span>
+                        </span>
+                    </div>
+                </div>
+                <div class="mobile-card-actions">
+                    <a href="{{ route('admin.roles.edit', $role) }}" class="btn btn-secondary btn-sm" style="flex:1;justify-content:center;">Edit</a>
+                    @if($role->name !== 'Super Admin')
+                        <form method="POST" action="{{ route('admin.roles.destroy', $role) }}" style="display:inline-flex;">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Hapus role {{ $role->name }}?')">Hapus</button>
+                        </form>
+                    @endif
+                </div>
+            </div>
+        @empty
+            <div class="mobile-card-empty">
+                Belum ada role.
+            </div>
+        @endforelse
     </div>
 </div>
 @endsection
