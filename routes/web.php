@@ -196,6 +196,9 @@ Route::prefix('admin')
             ->parameters(['article-categories' => 'article_category'])
             ->except(['show']);
         Route::post('articles/upload-image', [ArticleController::class, 'uploadImage'])->name('articles.upload-image');
+        Route::get('articles/gallery/storage-stats', [ArticleController::class, 'galleryStorageStats'])->name('articles.gallery.storage-stats');
+        Route::post('articles/gallery/upload-chunk', [ArticleController::class, 'uploadGalleryChunk'])->name('articles.gallery.upload-chunk');
+        Route::delete('articles/gallery/temp', [ArticleController::class, 'deleteTempGalleryFile'])->name('articles.gallery.delete-temp');
         Route::resource('articles', ArticleController::class)->names('articles');
         Route::resource('announcements', AnnouncementController::class)->names('announcements')->except(['show']);
 

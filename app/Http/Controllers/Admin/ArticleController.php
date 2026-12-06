@@ -8,14 +8,22 @@ use App\Models\ArticleCategory;
 use App\Models\ArticleImage;
 use App\Http\Requests\StoreArticleRequest;
 use App\Http\Requests\UpdateArticleRequest;
+use App\Services\ArticleGalleryStorageService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ArticleController extends Controller
 {
+    public function __construct(protected ArticleGalleryStorageService $storageService)
+    {
+    }
+
     public function index(): View
     {
         $this->authorize('view_news');
@@ -27,7 +35,8 @@ class ArticleController extends Controller
     {
         $this->authorize('manage_news');
         $categories = ArticleCategory::all();
-        return view('admin.articles.create', compact('categories'));
+        $storageStats = $this->storageService->getStorageStats();
+        return view('admin.articles.create', compact('categories', 'storageStats'));
     }
 
     public function store(StoreArticleRequest $request): RedirectResponse
@@ -51,30 +60,7 @@ class ArticleController extends Controller
 
         $article = Article::create($data);
 
-        // Process Gallery Images
-        if ($request->hasFile('gallery_images')) {
-            $coverIndex = $request->input('cover_image_index', 0);
-            $captions = $request->input('gallery_captions', []);
-
-            foreach ($request->file('gallery_images') as $index => $file) {
-                $filename = \Illuminate\Support\Str::random(40) . '.' . $file->getClientOriginalExtension();
-                $file->move(public_path('images/articles/gallery'), $filename);
-                $path = 'articles/gallery/' . $filename;
-                $isCover = ($index == $coverIndex);
-
-                ArticleImage::create([
-                    'article_id' => $article->id,
-                    'image_path' => $path,
-                    'is_cover' => $isCover,
-                    'caption' => $captions[$index] ?? null,
-                    'sort_order' => $index,
-                ]);
-
-                if ($isCover) {
-                    $article->update(['thumbnail' => $path]);
-                }
-            }
-        }
+        $this->attachGalleryItems($article, $request, true);
 
         return redirect()->route('admin.articles.index')->with('success', 'Artikel berhasil ditambahkan.');
     }
@@ -91,7 +77,8 @@ class ArticleController extends Controller
         $this->authorize('manage_news');
         $categories = ArticleCategory::all();
         $article->load('images');
-        return view('admin.articles.edit', compact('article', 'categories'));
+        $storageStats = $this->storageService->getStorageStats();
+        return view('admin.articles.edit', compact('article', 'categories', 'storageStats'));
     }
 
     public function update(UpdateArticleRequest $request, Article $article): RedirectResponse
@@ -140,34 +127,8 @@ class ArticleController extends Controller
             }
         }
 
-        // Handle new gallery images
-        if ($request->hasFile('gallery_images')) {
-            $coverIndex = $request->input('cover_image_index');
-            $captions = $request->input('gallery_captions', []);
-            $maxSort = ArticleImage::where('article_id', $article->id)->max('sort_order') ?? -1;
-
-            foreach ($request->file('gallery_images') as $index => $file) {
-                $filename = \Illuminate\Support\Str::random(40) . '.' . $file->getClientOriginalExtension();
-                $file->move(public_path('images/articles/gallery'), $filename);
-                $path = 'articles/gallery/' . $filename;
-                $isCover = ($index == $coverIndex); // Note: using loose comparison
-                $maxSort++;
-
-                $newImage = ArticleImage::create([
-                    'article_id' => $article->id,
-                    'image_path' => $path,
-                    'is_cover' => $isCover,
-                    'caption' => $captions[$index] ?? null,
-                    'sort_order' => $maxSort,
-                ]);
-
-                if ($isCover) {
-                    // Reset all other covers
-                    ArticleImage::where('article_id', $article->id)->where('id', '!=', $newImage->id)->update(['is_cover' => false]);
-                    $article->update(['thumbnail' => $path]);
-                }
-            }
-        }
+        // Handle new gallery images (both chunked tokens and direct file fallback)
+        $this->attachGalleryItems($article, $request, false);
 
         // Handle existing cover image change
         if ($request->filled('cover_image_id')) {
@@ -217,5 +178,252 @@ class ArticleController extends Controller
         }
 
         return response()->json(['error' => 'File not found'], 400);
+    }
+
+    public function galleryStorageStats(): JsonResponse
+    {
+        $this->authorize('manage_news');
+        return response()->json($this->storageService->getStorageStats());
+    }
+
+    public function uploadGalleryChunk(Request $request): JsonResponse
+    {
+        $this->authorize('manage_news');
+
+        $validated = $request->validate([
+            'upload_id'     => ['required', 'string', 'max:64', 'regex:/^[A-Za-z0-9_-]+$/'],
+            'chunk_index'   => ['required', 'integer', 'min:0'],
+            'total_chunks'  => ['required', 'integer', 'min:1', 'max:100'],
+            'total_size'    => ['required', 'integer', 'min:1', 'max:' . ArticleGalleryStorageService::MAX_FILE_SIZE_BYTES],
+            'original_name' => ['required', 'string', 'max:255'],
+            'chunk'         => ['required', 'file', 'max:5120'],
+        ], [
+            'total_size.max' => 'Ukuran foto melebihi batas maksimal 20 MB.',
+            'chunk.required' => 'Bagian file (chunk) tidak ditemukan.',
+        ]);
+
+        $uploadId    = $validated['upload_id'];
+        $chunkIndex  = (int) $validated['chunk_index'];
+        $totalChunks = (int) $validated['total_chunks'];
+        $totalSize   = (int) $validated['total_size'];
+
+        if ($chunkIndex === 0) {
+            $capacity = $this->storageService->hasCapacityFor($totalSize);
+            if (!$capacity['allowed']) {
+                return response()->json([
+                    'message'       => $capacity['message'],
+                    'storage_stats' => $capacity['stats'],
+                ], 422);
+            }
+        }
+
+        $chunkDir = storage_path('app/temp_chunks/' . $uploadId);
+        File::ensureDirectoryExists($chunkDir);
+
+        $request->file('chunk')->move($chunkDir, 'chunk_' . $chunkIndex);
+
+        if ($chunkIndex + 1 < $totalChunks) {
+            return response()->json([
+                'status'      => 'chunk_received',
+                'chunk_index' => $chunkIndex,
+            ]);
+        }
+
+        // All chunks received — verify all parts exist
+        for ($i = 0; $i < $totalChunks; $i++) {
+            if (!File::exists($chunkDir . '/chunk_' . $i)) {
+                File::deleteDirectory($chunkDir);
+                return response()->json([
+                    'message' => 'Upload gagal: bagian file tidak lengkap.',
+                ], 422);
+            }
+        }
+
+        $assembledPath = $chunkDir . '/assembled';
+        $out = fopen($assembledPath, 'wb');
+        if ($out === false) {
+            File::deleteDirectory($chunkDir);
+            return response()->json(['message' => 'Gagal menggabungkan bagian file di server.'], 500);
+        }
+
+        for ($i = 0; $i < $totalChunks; $i++) {
+            $partPath = $chunkDir . '/chunk_' . $i;
+            $in = fopen($partPath, 'rb');
+            if ($in !== false) {
+                stream_copy_to_stream($in, $out);
+                fclose($in);
+            }
+        }
+        fclose($out);
+
+        $actualSize = File::size($assembledPath);
+        if ($actualSize <= 0 || $actualSize > ArticleGalleryStorageService::MAX_FILE_SIZE_BYTES) {
+            File::deleteDirectory($chunkDir);
+            return response()->json([
+                'message' => 'Ukuran foto hasil penggabungan melebihi batas maksimal 20 MB atau korup.',
+            ], 422);
+        }
+
+        // Validate real MIME & image integrity
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $mime = $finfo->file($assembledPath);
+        $allowedMimes = [
+            'image/jpeg' => 'jpg',
+            'image/png'  => 'png',
+            'image/webp' => 'webp',
+        ];
+
+        if (!isset($allowedMimes[$mime]) || @getimagesize($assembledPath) === false) {
+            File::deleteDirectory($chunkDir);
+            return response()->json([
+                'message' => 'Format file tidak didukung. Gunakan gambar JPG, JPEG, PNG, atau WEBP yang valid.',
+            ], 422);
+        }
+
+        $capacity = $this->storageService->hasCapacityFor($actualSize);
+        if (!$capacity['allowed']) {
+            File::deleteDirectory($chunkDir);
+            return response()->json([
+                'message'       => $capacity['message'],
+                'storage_stats' => $capacity['stats'],
+            ], 422);
+        }
+
+        $galleryDir = public_path('images/articles/gallery');
+        File::ensureDirectoryExists($galleryDir);
+
+        $ext = $allowedMimes[$mime];
+        $filename = Str::random(40) . '.' . $ext;
+        $relativePath = 'articles/gallery/' . $filename;
+        $destPath = $galleryDir . '/' . $filename;
+
+        if (!File::move($assembledPath, $destPath)) {
+            File::deleteDirectory($chunkDir);
+            return response()->json(['message' => 'Gagal menyimpan file gambar ke penyimpanan galeri.'], 500);
+        }
+
+        File::deleteDirectory($chunkDir);
+
+        $token = Crypt::encryptString(json_encode([
+            'path'          => $relativePath,
+            'size'          => $actualSize,
+            'original_name' => $validated['original_name'],
+        ]));
+
+        return response()->json([
+            'status'        => 'completed',
+            'token'         => $token,
+            'path'          => $relativePath,
+            'url'           => asset('images/' . $relativePath),
+            'size'          => $actualSize,
+            'original_name' => $validated['original_name'],
+            'storage_stats' => $this->storageService->getStorageStats(),
+        ]);
+    }
+
+    public function deleteTempGalleryFile(Request $request): JsonResponse
+    {
+        $this->authorize('manage_news');
+
+        if ($request->filled('upload_id')) {
+            $uploadId = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $request->input('upload_id'));
+            if ($uploadId !== '') {
+                File::deleteDirectory(storage_path('app/temp_chunks/' . $uploadId));
+            }
+        }
+
+        if ($request->filled('token')) {
+            try {
+                $payload = json_decode(Crypt::decryptString($request->input('token')), true);
+                $path = $payload['path'] ?? null;
+
+                if ($path && Str::startsWith($path, 'articles/gallery/')) {
+                    $isAttached = ArticleImage::where('image_path', $path)->exists();
+                    if (!$isAttached) {
+                        File::delete(public_path('images/' . $path));
+                    }
+                }
+            } catch (\Throwable) {
+                // Ignore invalid token
+            }
+        }
+
+        return response()->json([
+            'ok'            => true,
+            'storage_stats' => $this->storageService->getStorageStats(),
+        ]);
+    }
+
+    protected function attachGalleryItems(Article $article, Request $request, bool $isCreate): void
+    {
+        $coverIndex = $request->input('cover_image_index');
+        if ($isCreate && ($coverIndex === null || $coverIndex === '')) {
+            $coverIndex = 0;
+        }
+
+        $captions = $request->input('gallery_captions', []);
+        $maxSort = $isCreate ? -1 : (ArticleImage::where('article_id', $article->id)->max('sort_order') ?? -1);
+
+        $tokens = $request->input('uploaded_gallery_tokens', []);
+        if (is_array($tokens) && count($tokens) > 0) {
+            foreach ($tokens as $index => $token) {
+                try {
+                    $payload = json_decode(Crypt::decryptString($token), true);
+                } catch (\Throwable) {
+                    continue;
+                }
+
+                $path = $payload['path'] ?? null;
+                if (!$path || !Str::startsWith($path, 'articles/gallery/') || !File::exists(public_path('images/' . $path))) {
+                    continue;
+                }
+
+                $fileSize = (int) ($payload['size'] ?? File::size(public_path('images/' . $path)));
+                $isCover = ($coverIndex !== null && $coverIndex !== '' && (int) $index === (int) $coverIndex);
+                $maxSort++;
+
+                $newImage = ArticleImage::create([
+                    'article_id' => $article->id,
+                    'image_path' => $path,
+                    'file_size'  => $fileSize,
+                    'is_cover'   => $isCover,
+                    'caption'    => $captions[$index] ?? null,
+                    'sort_order' => $maxSort,
+                ]);
+
+                if ($isCover) {
+                    ArticleImage::where('article_id', $article->id)->where('id', '!=', $newImage->id)->update(['is_cover' => false]);
+                    $article->update(['thumbnail' => $path]);
+                }
+            }
+            return;
+        }
+
+        // Direct multipart fallback (when chunked upload was not used)
+        if ($request->hasFile('gallery_images')) {
+            File::ensureDirectoryExists(public_path('images/articles/gallery'));
+            foreach ($request->file('gallery_images') as $index => $file) {
+                $fileSize = (int) $file->getSize();
+                $filename = Str::random(40) . '.' . $file->getClientOriginalExtension();
+                $file->move(public_path('images/articles/gallery'), $filename);
+                $path = 'articles/gallery/' . $filename;
+                $isCover = ($coverIndex !== null && $coverIndex !== '' && (int) $index === (int) $coverIndex);
+                $maxSort++;
+
+                $newImage = ArticleImage::create([
+                    'article_id' => $article->id,
+                    'image_path' => $path,
+                    'file_size'  => $fileSize,
+                    'is_cover'   => $isCover,
+                    'caption'    => $captions[$index] ?? null,
+                    'sort_order' => $maxSort,
+                ]);
+
+                if ($isCover) {
+                    ArticleImage::where('article_id', $article->id)->where('id', '!=', $newImage->id)->update(['is_cover' => false]);
+                    $article->update(['thumbnail' => $path]);
+                }
+            }
+        }
     }
 }

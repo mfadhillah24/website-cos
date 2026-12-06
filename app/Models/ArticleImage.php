@@ -12,12 +12,14 @@ class ArticleImage extends Model
     protected $fillable = [
         'article_id',
         'image_path',
+        'file_size',
         'is_cover',
         'caption',
         'sort_order',
     ];
 
     protected $casts = [
+        'file_size' => 'integer',
         'is_cover' => 'boolean',
         'sort_order' => 'integer',
     ];

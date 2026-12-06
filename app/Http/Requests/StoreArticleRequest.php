@@ -20,10 +20,12 @@ class StoreArticleRequest extends FormRequest
             'content'            => ['required', 'string'],
             'thumbnail'          => ['nullable', 'image', 'max:20480'],
             'status'             => ['required', 'in:draft,published'],
-            'gallery_images'     => ['nullable', 'array', 'max:25'],
-            'gallery_images.*'   => ['nullable', 'image', 'max:20480'],
-            'cover_image_index'  => ['nullable', 'integer'],
-            'gallery_captions.*' => ['nullable', 'string', 'max:255'],
+            'gallery_images'            => ['nullable', 'array', 'max:25'],
+            'gallery_images.*'          => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:20480'],
+            'uploaded_gallery_tokens'   => ['nullable', 'array', 'max:25'],
+            'uploaded_gallery_tokens.*' => ['string'],
+            'cover_image_index'         => ['nullable', 'integer'],
+            'gallery_captions.*'        => ['nullable', 'string', 'max:255'],
         ];
     }
 
