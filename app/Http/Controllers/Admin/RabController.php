@@ -190,6 +190,14 @@ class RabController extends Controller
         $rab->load(['period', 'items', 'creator']);
 
         $pdf = Pdf::loadView('admin.rabs.pdf', compact('rab'));
+
+        \App\Services\ActivityLogger::logExport(
+            'RAB',
+            'PDF',
+            auth()->user()->name . " mengunduh dokumen RAB ({$rab->activity_name}) dalam format PDF.",
+            ['rab_id' => $rab->id]
+        );
+
         return $pdf->download('RAB_' . str_replace(' ', '_', $rab->activity_name) . '.pdf');
     }
 }

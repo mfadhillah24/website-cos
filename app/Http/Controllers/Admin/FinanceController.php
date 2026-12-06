@@ -246,6 +246,13 @@ class FinanceController extends Controller
             'bendaharaUmum', 'ketuaUmum', 'filterMonth', 'filterYear', 'periodLabel'
         ))->setPaper('a4', 'landscape');
 
+        \App\Services\ActivityLogger::logExport(
+            'Keuangan',
+            'PDF',
+            auth()->user()->name . " mengunduh laporan keuangan PDF ({$periodLabel}).",
+            ['month' => $filterMonth, 'year' => $filterYear, 'period' => $periodLabel]
+        );
+
         return $pdf->download('laporan-keuangan-' . $fileSuffix . '.pdf');
     }
 }

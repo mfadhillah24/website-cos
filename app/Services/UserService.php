@@ -26,6 +26,17 @@ class UserService
 
         if (!empty($data['roles'])) {
             $user->syncRoles($data['roles']);
+
+            ActivityLogger::log(
+                'ROLE_CHANGE',
+                'Hak Akses',
+                (auth()->user()?->name ?? 'Sistem') . " menetapkan role [" . implode(', ', $data['roles']) . "] untuk akun {$user->name}.",
+                [
+                    'subject_type' => User::class,
+                    'subject_id'   => $user->id,
+                    'new_values'   => ['roles' => array_values($data['roles'])],
+                ]
+            );
         }
 
         return $user;
@@ -37,6 +48,7 @@ class UserService
     public function update(User $user, array $data): User
     {
         $divisionId = $this->resolveDivisionId($data['roles'] ?? []);
+        $oldRoles = $user->getRoleNames()->sort()->values()->all();
 
         $payload = [
             'name'        => $data['name'],
@@ -45,14 +57,42 @@ class UserService
             'division_id' => $divisionId,
         ];
 
-        if (!empty($data['password'])) {
+        $passwordChanged = !empty($data['password']);
+        if ($passwordChanged) {
             $payload['password'] = Hash::make($data['password']);
         }
 
         $user->update($payload);
 
+        if ($passwordChanged) {
+            ActivityLogger::log(
+                'PASSWORD_CHANGE',
+                'Hak Akses',
+                (auth()->user()?->name ?? 'Sistem') . " mengubah password untuk akun {$user->name}.",
+                [
+                    'subject_type' => User::class,
+                    'subject_id'   => $user->id,
+                ]
+            );
+        }
+
         if (isset($data['roles'])) {
             $user->syncRoles($data['roles']);
+            $newRoles = $user->fresh()->getRoleNames()->sort()->values()->all();
+
+            if ($oldRoles !== $newRoles) {
+                ActivityLogger::log(
+                    'ROLE_CHANGE',
+                    'Hak Akses',
+                    (auth()->user()?->name ?? 'Sistem') . " mengubah role {$user->name} dari [" . (implode(', ', $oldRoles) ?: 'Tidak ada') . "] menjadi [" . (implode(', ', $newRoles) ?: 'Tidak ada') . "].",
+                    [
+                        'subject_type' => User::class,
+                        'subject_id'   => $user->id,
+                        'old_values'   => ['roles' => $oldRoles],
+                        'new_values'   => ['roles' => $newRoles],
+                    ]
+                );
+            }
         }
 
         return $user;

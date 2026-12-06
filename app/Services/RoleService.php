@@ -19,6 +19,20 @@ class RoleService
             $role->syncPermissions($data['permissions']);
         }
 
+        ActivityLogger::log(
+            'CREATE',
+            'Hak Akses',
+            (auth()->user()?->name ?? 'Sistem') . " membuat role baru '{$role->name}' dengan " . count($data['permissions'] ?? []) . ' permission.',
+            [
+                'subject_type' => Role::class,
+                'subject_id'   => $role->id,
+                'new_values'   => [
+                    'name'        => $role->name,
+                    'permissions' => array_values($data['permissions'] ?? []),
+                ],
+            ]
+        );
+
         Cache::forget('spatie.permission.cache');
         return $role;
     }
@@ -28,6 +42,9 @@ class RoleService
      */
     public function update(Role $role, array $data): Role
     {
+        $oldName = $role->name;
+        $oldPermissions = $role->permissions()->pluck('name')->sort()->values()->all();
+
         // Guard: Jangan izinkan rename role Super Admin
         if ($role->name !== 'Super Admin') {
             $role->update(['name' => $data['name']]);
@@ -40,6 +57,30 @@ class RoleService
             } else {
                 $role->syncPermissions($data['permissions']);
             }
+        }
+
+        $newPermissions = $role->permissions()->pluck('name')->sort()->values()->all();
+        $added = array_values(array_diff($newPermissions, $oldPermissions));
+        $removed = array_values(array_diff($oldPermissions, $newPermissions));
+
+        if ($oldName !== $role->name || !empty($added) || !empty($removed)) {
+            ActivityLogger::log(
+                'PERMISSION_CHANGE',
+                'Hak Akses',
+                (auth()->user()?->name ?? 'Sistem') . " memperbarui role '{$role->name}' (+" . count($added) . ' / -' . count($removed) . ' permission).',
+                [
+                    'subject_type' => Role::class,
+                    'subject_id'   => $role->id,
+                    'old_values'   => [
+                        'name'        => $oldName,
+                        'permissions' => $oldPermissions,
+                    ],
+                    'new_values'   => [
+                        'name'        => $role->name,
+                        'permissions' => $newPermissions,
+                    ],
+                ]
+            );
         }
 
         Cache::forget('spatie.permission.cache');
@@ -55,7 +96,26 @@ class RoleService
             return false;
         }
 
+        $oldValues = [
+            'name'        => $role->name,
+            'permissions' => $role->permissions()->pluck('name')->values()->all(),
+        ];
+        $roleId = $role->id;
+        $roleName = $role->name;
+
         $role->delete();
+
+        ActivityLogger::log(
+            'DELETE',
+            'Hak Akses',
+            (auth()->user()?->name ?? 'Sistem') . " menghapus role '{$roleName}'.",
+            [
+                'subject_type' => Role::class,
+                'subject_id'   => $roleId,
+                'old_values'   => $oldValues,
+            ]
+        );
+
         Cache::forget('spatie.permission.cache');
         return true;
     }

@@ -154,6 +154,17 @@ class LetterTemplateController extends Controller
 
         $downloadName = $letter_template->file_name ?? basename($letter_template->file_path);
 
+        \App\Services\ActivityLogger::log(
+            'DOWNLOAD',
+            'Surat & Notulen',
+            auth()->user()->name . " mengunduh template surat ({$letter_template->name}).",
+            [
+                'subject_type' => LetterTemplate::class,
+                'subject_id'   => $letter_template->id,
+                'new_values'   => ['file' => $downloadName],
+            ]
+        );
+
         return Storage::disk('public')->download($letter_template->file_path, $downloadName);
     }
 }

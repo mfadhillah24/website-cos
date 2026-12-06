@@ -174,6 +174,13 @@ class MeetingMinuteController extends Controller
                 'isHtml5ParserEnabled' => true,
             ]);
 
+        \App\Services\ActivityLogger::logExport(
+            'Surat & Notulen',
+            'PDF',
+            auth()->user()->name . ' mengunduh notulen rapat PDF (' . ($meeting?->title ?? 'Notulen #' . $minute->id) . ').',
+            ['minute_id' => $minute->id]
+        );
+
         return $pdf->download($filename);
     }
 }

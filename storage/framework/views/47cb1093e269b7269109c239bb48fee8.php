@@ -175,10 +175,9 @@
 
                 <div class="ml-3 flex items-center gap-2">
                     <?php if(auth()->guard()->check()): ?>
-                        <a href="<?php echo e(route('admin.dashboard')); ?>" class="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 text-sm font-medium rounded-lg text-white bg-white/15 hover:bg-white/25 border border-white/30 transition-colors shadow-sm">Dashboard</a>
+                        <a href="<?php echo e(route('admin.dashboard')); ?>" class="inline-flex items-center justify-center gap-2 px-4 py-1.5 text-sm font-semibold rounded-lg text-[#2563EB] bg-white hover:bg-blue-50 hover:text-[#1D4ED8] border border-white transition-colors shadow-sm">Dashboard</a>
                     <?php else: ?>
-                        <a href="<?php echo e(route('login')); ?>" class="nav-link-pub">Login</a>
-                        <a href="<?php echo e(route('register')); ?>" class="inline-flex items-center justify-center gap-2 px-4 py-1.5 text-sm font-semibold rounded-lg text-white bg-white/20 hover:bg-white/30 border border-white/40 transition-colors shadow-sm">Daftar</a>
+                        <a href="<?php echo e(route('login')); ?>" class="inline-flex items-center justify-center gap-2 px-4 py-1.5 text-sm font-semibold rounded-lg text-[#2563EB] bg-white hover:bg-blue-50 hover:text-[#1D4ED8] border border-white transition-colors shadow-sm">Login</a>
                     <?php endif; ?>
                 </div>
             </div>
@@ -268,10 +267,9 @@
 
                 <div class="flex gap-2 flex-wrap px-1 pb-1">
                     <?php if(auth()->guard()->check()): ?>
-                        <a href="<?php echo e(route('admin.dashboard')); ?>" class="flex-1 text-center py-2 px-4 rounded-lg text-sm font-medium text-white bg-white/15 hover:bg-white/25 border border-white/30 transition-colors">Dashboard</a>
+                        <a href="<?php echo e(route('admin.dashboard')); ?>" class="flex-1 text-center py-2 px-4 rounded-lg text-sm font-semibold text-[#2563EB] bg-white hover:bg-blue-50 hover:text-[#1D4ED8] border border-white transition-colors shadow-sm">Dashboard</a>
                     <?php else: ?>
-                        <a href="<?php echo e(route('login')); ?>" class="flex-1 text-center py-2 px-4 rounded-lg text-sm font-medium text-white bg-white/15 hover:bg-white/25 border border-white/30 transition-colors">Login</a>
-                       
+                        <a href="<?php echo e(route('login')); ?>" class="flex-1 text-center py-2 px-4 rounded-lg text-sm font-semibold text-[#2563EB] bg-white hover:bg-blue-50 hover:text-[#1D4ED8] border border-white transition-colors shadow-sm">Login</a>
                     <?php endif; ?>
                 </div>
             </div>

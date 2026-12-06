@@ -13,6 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->web(append: [
+            \App\Http\Middleware\ActivityLogContextMiddleware::class,
+        ]);
+
         $middleware->alias([
             'role'               => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission'         => \Spatie\Permission\Middleware\PermissionMiddleware::class,
@@ -21,6 +25,28 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->render(function (\Illuminate\Auth\AuthenticationException $e, Request $request) {
+            if ($request->is('admin') || $request->is('admin/*')) {
+                \App\Services\ActivityLogger::logAuth(
+                    'UNAUTHENTICATED_ACCESS',
+                    'Percobaan akses ke halaman admin tanpa autentikasi: ' . $request->path(),
+                    null,
+                    'Failed'
+                );
+            }
+
+            return null; // Let Laravel perform default redirect/JSON response
+        });
+
+        $exceptions->render(function (\Illuminate\Auth\Access\AuthorizationException $e, Request $request) {
+            \App\Services\ActivityLogger::logAccessDenied(
+                (auth()->user()?->name ?? 'Pengguna') . ' ditolak aksesnya (403) pada: ' . $request->path(),
+                'Keamanan'
+            );
+
+            return null;
+        });
+
         $exceptions->render(function (PostTooLargeException $e, Request $request) {
             $maxPost = ini_get('post_max_size') ?: '8M';
             $message = "Ukuran total data atau file yang dikirim melebihi batas maksimal server ({$maxPost}). Silakan kurangi ukuran/jumlah file atau naikkan post_max_size pada konfigurasi PHP.";

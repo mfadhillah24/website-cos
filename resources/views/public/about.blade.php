@@ -1,4 +1,4 @@
-@extends('layouts.public')
+r@extends('layouts.public')
 
 @section('title', 'Tentang Kami')
 @section('description', 'Profil, visi, dan misi UKM-IT Cyber Open Source.')

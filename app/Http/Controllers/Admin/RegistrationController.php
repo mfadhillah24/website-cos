@@ -86,6 +86,13 @@ class RegistrationController extends Controller
         $pdf = Pdf::loadView('pdf.registration_list', compact('registrations', 'filterLabel'))
             ->setPaper('a4', 'landscape');
 
+        \App\Services\ActivityLogger::logExport(
+            'Pendaftaran',
+            'PDF',
+            auth()->user()->name . " mengekspor daftar pendaftar PDF ({$filterLabel}).",
+            $request->only(['division_id', 'batch_year', 'search'])
+        );
+
         return $pdf->download($filename);
     }
 

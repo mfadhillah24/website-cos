@@ -151,6 +151,17 @@ class ArchiveController extends Controller
         $extension = pathinfo($archive->file_path, PATHINFO_EXTENSION);
         $downloadName = \Str::slug($archive->name) . '.' . $extension;
 
+        \App\Services\ActivityLogger::log(
+            'DOWNLOAD',
+            'Surat & Notulen',
+            auth()->user()->name . " mengunduh arsip dokumen ({$archive->name}).",
+            [
+                'subject_type' => Archive::class,
+                'subject_id'   => $archive->id,
+                'new_values'   => ['file' => $downloadName],
+            ]
+        );
+
         return Storage::disk('local')->download($archive->file_path, $downloadName);
     }
 

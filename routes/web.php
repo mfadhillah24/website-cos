@@ -301,6 +301,22 @@ Route::prefix('admin')
         // Laporan Sekretaris
         Route::get('reports/secretary', [SecretaryReportController::class, 'index'])->name('reports.secretary');
 
+        // ─── SYSTEM ACTIVITY LOG (AUDIT TRAIL) ───────────────────────────────────
+        Route::post('session/heartbeat', [\App\Http\Controllers\Admin\ActivityLogController::class, 'heartbeat'])
+            ->name('session.heartbeat');
+        Route::get('activity-logs', [\App\Http\Controllers\Admin\ActivityLogController::class, 'index'])
+            ->name('activity-logs.index');
+        Route::get('activity-logs/timeline', [\App\Http\Controllers\Admin\ActivityLogController::class, 'timeline'])
+            ->name('activity-logs.timeline');
+        Route::get('activity-logs/sessions', [\App\Http\Controllers\Admin\ActivityLogController::class, 'sessions'])
+            ->name('activity-logs.sessions');
+        Route::post('activity-logs/sessions/{userSession}/terminate', [\App\Http\Controllers\Admin\ActivityLogController::class, 'terminateSession'])
+            ->name('activity-logs.sessions.terminate');
+        Route::get('activity-logs/export', [\App\Http\Controllers\Admin\ActivityLogController::class, 'export'])
+            ->name('activity-logs.export');
+        Route::get('activity-logs/{activityLog}', [\App\Http\Controllers\Admin\ActivityLogController::class, 'show'])
+            ->name('activity-logs.show');
+
         // ─── KABID: Anggota Bidang ────────────────────────────────────────────────
         // Route khusus KABID untuk melihat anggota di bidang yang menjadi tanggung jawabnya.
         // Protected oleh permission middleware + KabidMemberPolicy (server-side authorization).

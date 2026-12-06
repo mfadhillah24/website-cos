@@ -89,6 +89,11 @@ class PermissionSeeder extends Seeder
         'manage_roles',
         'manage_permissions',
         'manage_settings',
+
+        // Audit Trail / System Activity Log
+        'view_activity_logs',
+        'export_activity_logs',
+        'manage_user_sessions',
     ];
 
     public function run(): void

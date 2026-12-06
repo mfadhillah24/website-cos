@@ -35,16 +35,34 @@ class LoginController extends Controller
 
             // Cek apakah akun aktif
             if (!$user->is_active) {
-                Auth::logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
+                \App\Services\ActivityLogger::logAuth(
+                    'LOGIN_FAILED',
+                    "Percobaan login ditolak karena akun {$user->name} ({$user->email}) berstatus nonaktif.",
+                    $user,
+                    'Failed',
+                    ['new_values' => ['email' => $user->email, 'is_active' => false]]
+                );
+
+                \App\Services\ActivityLogger::withoutLogging(function () use ($request) {
+                    Auth::logout();
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+                });
 
                 return back()
                     ->withInput($request->only('email'))
                     ->withErrors(['email' => 'Akun Anda telah dinonaktifkan. Hubungi administrator.']);
             }
 
+            $oldSessionHash = \App\Services\ActivityLogger::hashSessionId($request->session()->getId());
             $request->session()->regenerate();
+            $newSessionHash = \App\Services\ActivityLogger::hashSessionId($request->session()->getId());
+
+            if ($oldSessionHash && $newSessionHash && $oldSessionHash !== $newSessionHash) {
+                \App\Models\UserSession::where('session_hash', $oldSessionHash)
+                    ->where('user_id', $user->id)
+                    ->update(['session_hash' => $newSessionHash]);
+            }
 
             return redirect()->intended(route('admin.dashboard'));
         }

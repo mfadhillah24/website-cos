@@ -1126,9 +1126,16 @@
             </a>
             @endcan
 
-            @canany(['manage_users', 'manage_roles', 'manage_settings'])
+            @canany(['manage_users', 'manage_roles', 'manage_settings', 'view_activity_logs', 'manage_user_sessions'])
             <div class="nav-section-label">Sistem</div>
             @endcanany
+
+            @can('view_activity_logs')
+            <a href="{{ route('admin.activity-logs.index') }}" class="nav-item {{ request()->routeIs('admin.activity-logs.*') ? 'active' : '' }}">
+                <x-lucide-shield-alert class="w-5 h-5" />
+                Log Aktivitas Sistem
+            </a>
+            @endcan
 
             @can('manage_users')
             <a href="{{ route('admin.users.index') }}" class="nav-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
@@ -1408,6 +1415,21 @@
             fetchNotifications();
             // Refresh every 60 seconds
             setInterval(fetchNotifications, 60000);
+
+            // Session Heartbeat (every 120 seconds) for accurate online & session termination detection
+            setInterval(function() {
+                fetch('{{ route("admin.session.heartbeat") }}', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                        'Accept': 'application/json'
+                    }
+                }).then(function(res) {
+                    if (res.status === 401) {
+                        window.location.href = '{{ route("login") }}';
+                    }
+                }).catch(function() {});
+            }, 120000);
         });
 
         // ── SIDEBAR SCROLL POSITION & ACTIVE STATE ──────────────────────
